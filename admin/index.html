@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel | Melhores Figurinhas com Som</title>
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/juniorloiola777/figurinhas-site@main/m/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0D0D12;color:#F4F4F6;font-family:Inter,system-ui,sans-serif;font-size:14px}
+[hidden]{display:none!important}
+a{color:#C6F432}
+h1,h2{font-family:'Bricolage Grotesque',sans-serif;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px}
+.marca img{width:40px;height:40px;border-radius:50%}
+.marca h1{font-size:22px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:#17171F;border:1px solid #2A2A36;border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:#B9B9C6;font:600 13px Inter;padding:0 12px;min-height:36px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#C6F432;color:#0D0D12}
+.btn{border:1px solid #2A2A36;background:#17171F;color:#F4F4F6;font:600 13px Inter;min-height:40px;padding:0 14px;border-radius:12px;cursor:pointer}
+.btn.pri{background:#C6F432;color:#0D0D12;border-color:#C6F432}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;background:#17171F;border:1px solid #2A2A36}
+.pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:#15151C;border:1px solid #23232E;border-radius:16px;padding:16px}
+.kpi .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .l{color:#9A9AA8;font-size:13px;font-weight:600}
+.kpi .s{color:#9A9AA8;font-size:12px;margin-top:4px}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.ttl{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fun{display:flex;flex-direction:column;gap:8px}
+.fun .r{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px}
+.fun .t{color:#C9C9D4;font-size:13px}
+.bar{height:24px;background:#1E1E28;border-radius:6px;overflow:hidden}
+.bar span{display:block;height:100%;background:#C6F432;border-radius:6px;min-width:2px}
+.fun .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.fun .v small{display:block;color:#9A9AA8;font-weight:500}
+.dias{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:8px}
+.dias div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.dias b{display:block;width:100%;background:#C6F432;border-radius:4px 4px 0 0;min-height:2px}
+.dias small{color:#9A9AA8;font-size:10px}
+.lista{display:flex;flex-direction:column;gap:6px}
+.lista .r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #1E1E28}
+.tw{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid #1E1E28;white-space:nowrap}
+th{color:#9A9AA8;font-weight:600;font-size:12px;position:sticky;top:0;background:#15151C}
+td.num{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.t-aprovado{background:rgba(198,244,50,.15);color:#C6F432}
+.t-pendente,.t-iniciado{background:rgba(255,200,80,.14);color:#FFC850}
+.t-recusado,.t-cancelado,.t-estornado{background:rgba(255,79,163,.14);color:#FF8CC4}
+.wa{color:#25D366;text-decoration:none;font-weight:600}
+.vazio{color:#9A9AA8;padding:16px 0;text-align:center}
+label{font-size:13px;font-weight:600;color:#C9C9D4;display:block;margin-bottom:6px}
+input.inp{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid #2A2A36;background:#0D0D12;color:#F4F4F6;font:500 15px Inter;outline:none}
+input.inp:focus{border-color:#C6F432}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.hint{color:#9A9AA8;font-size:12px;margin-top:6px;line-height:1.5}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login .card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.err{color:#FF8CC4;font-size:13px;margin:0}
+.ok{color:#C6F432;font-size:13px;margin:0}
+@media (max-width:600px){.fun .r{grid-template-columns:110px 1fr 56px}.kpi .n{font-size:24px}.dois{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="tela-login" class="login" hidden>
+<form id="f-login" class="card">
+<div class="marca"><img src="https://cdn.jsdelivr.net/gh/juniorloiola777/figurinhas-site@main/m/logo.png" alt=""><h1>Painel</h1></div>
+<div><label for="l-email">E-mail</label><input class="inp" id="l-email" type="email" autocomplete="username" value="juniorloiola567@gmail.com" required></div>
+<div><label for="l-senha">Senha</label><input class="inp" id="l-senha" type="password" autocomplete="current-password" required></div>
+<p id="l-msg" class="err" hidden></p>
+<button class="btn pri" type="submit">Entrar</button>
+<button class="btn" type="button" id="l-criar">Primeiro acesso: criar minha senha</button>
+</form>
+</div>
+
+<!-- PAINEL -->
+<div id="tela-painel" class="wrap" hidden>
+<div class="top">
+<div class="marca"><img src="https://cdn.jsdelivr.net/gh/juniorloiola777/figurinhas-site@main/m/logo.png" alt=""><div><h1>Painel de vendas</h1><span id="atualizado" style="color:#9A9AA8;font-size:12px"></span></div></div>
+<div class="ctl">
+<span class="pill" id="robo"><i></i><span>Robô</span></span>
+<div class="seg" id="periodo">
+<button data-p="hoje" aria-pressed="false">Hoje</button>
+<button data-p="7" aria-pressed="true">7 dias</button>
+<button data-p="30" aria-pressed="false">30 dias</button>
+<button data-p="tudo" aria-pressed="false">Tudo</button>
+</div>
+<button class="btn" id="b-atualizar">Atualizar</button>
+<button class="btn" id="b-sair">Sair</button>
+</div>
+</div>
+
+<div id="aviso-mp" class="card" hidden style="border-color:#FFC850;color:#FFC850">⚠️ O Mercado Pago ainda não está configurado. Vá até <b>Configurações</b> no fim da página e cole suas credenciais de produção.</div>
+
+<div class="grid">
+<div class="card kpi"><div class="l">Visitas</div><div class="n" id="k-vis">0</div><div class="s" id="k-vis-s"></div></div>
+<div class="card kpi"><div class="l">Abriram o checkout</div><div class="n" id="k-ck">0</div><div class="s" id="k-ck-s"></div></div>
+<div class="card kpi"><div class="l">Compras</div><div class="n" id="k-comp">0</div><div class="s" id="k-comp-s"></div></div>
+<div class="card kpi"><div class="l">Faturamento</div><div class="n" id="k-fat">R$ 0</div><div class="s" id="k-fat-s"></div></div>
+<div class="card kpi"><div class="l">Olharam e saíram</div><div class="n" id="k-sair">0</div><div class="s" id="k-sair-s"></div></div>
+<div class="card kpi"><div class="l">Entraram no grupo</div><div class="n" id="k-grupo">0</div><div class="s" id="k-grupo-s"></div></div>
+</div>
+
+<div class="dois">
+<div class="card"><div class="ttl"><h2 style="font-size:17px">Funil de vendas</h2></div><div class="fun" id="funil"></div></div>
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Vendas por dia</h2></div>
+<div class="dias" id="dias"></div>
+<div class="grid" style="margin-top:14px">
+<div><div class="l" style="color:#9A9AA8;font-size:12px;font-weight:600">PIX</div><div id="pg-pix" style="font-weight:700;font-size:18px">0</div></div>
+<div><div class="l" style="color:#9A9AA8;font-size:12px;font-weight:600">CARTÃO</div><div id="pg-cartao" style="font-weight:700;font-size:18px">0</div></div>
+</div>
+</div>
+</div>
+
+<div class="dois">
+<div class="card"><div class="ttl"><h2 style="font-size:17px">De onde vêm as visitas</h2></div><div class="lista" id="origens"></div></div>
+<div class="card"><div class="ttl"><h2 style="font-size:17px">Aparelho</h2></div><div class="lista" id="aparelhos"></div></div>
+</div>
+
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Vendas</h2><span id="v-qtd" style="color:#9A9AA8"></span></div>
+<div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Pagamento</th><th>Valor</th><th>Status</th><th>No grupo</th></tr></thead><tbody id="vendas"></tbody></table></div>
+</div>
+
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Checkouts abandonados</h2><span style="color:#9A9AA8;font-size:12px">Preencheram os dados e não pagaram. Chame no WhatsApp!</span></div>
+<div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Parou em</th></tr></thead><tbody id="abandonos"></tbody></table></div>
+</div>
+
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Configurações</h2></div>
+<form id="f-cfg" class="cfg">
+<div><label for="c-grupo">Link de convite da comunidade</label><input class="inp" id="c-grupo" placeholder="https://chat.whatsapp.com/..."><div class="hint">Só aparece pro cliente depois que o pagamento é aprovado.</div></div>
+<div><label for="c-pub">Mercado Pago: Public Key (produção)</label><input class="inp" id="c-pub" placeholder="APP_USR-..."></div>
+<div><label for="c-tok">Mercado Pago: Access Token (produção)</label><input class="inp" id="c-tok" type="password" placeholder="APP_USR-..." autocomplete="off"><div class="hint" id="c-tok-h">Fica guardado só no servidor. Nunca aparece no site.</div></div>
+<div><label>Chave do robô</label><div style="display:flex;gap:8px"><input class="inp" id="c-robo" readonly><button class="btn" type="button" id="c-robo-copiar">Copiar</button></div><div class="hint">O robô do seu PC usa essa chave pra buscar as vendas.</div></div>
+<div style="display:flex;align-items:flex-end;gap:10px"><button class="btn pri" type="submit">Salvar configurações</button><p id="c-msg" class="ok" hidden>Salvo!</p></div>
+</form>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SB_URL = 'https://qnksxpzrzeniwpawgkvc.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFua3N4cHpyemVuaXdwYXdna3ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NDUyNjQsImV4cCI6MjExMjEyMTI2NH0.kFQjJ_fNsFq3FsmiXD3mCsKAk8RE5frmHjyo9OS5x2M';
+  var API = SB_URL + '/functions/v1/api';
+  var sb = supabase.createClient(SB_URL, SB_KEY);
+  var $ = function (id) { return document.getElementById(id); };
+  var periodo = '7', dados = null, timer = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function brl(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+  function dt(s) { if (!s) return '-'; var d = new Date(s); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function fone(n) { n = String(n || ''); var d = n.length > 11 && n.startsWith('55') ? n.slice(2) : n; return d.length >= 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4) : n; }
+  function wa(n, nome) { var d = String(n || ''); if (!d.startsWith('55')) d = '55' + d; var msg = encodeURIComponent('Oi ' + (nome || '').split(' ')[0] + '! Vi que você se interessou pelo Pack das Melhores Figurinhas com Áudio 😄 Ficou alguma dúvida?'); return '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + d + '?text=' + msg + '">' + esc(fone(n)) + '</a>'; }
+  function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 + '%' : '0%'; }
+
+  async function token() { var s = (await sb.auth.getSession()).data.session; return s && s.access_token; }
+  async function api(acao, body) {
+    var t = await token();
+    var r = await fetch(API + '?acao=' + acao, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(body || {}) });
+    var j = await r.json().catch(function () { return {}; });
+    if (r.status === 401) throw new Error('sem-acesso');
+    if (!r.ok) throw new Error(j.erro || 'Erro');
+    return j;
+  }
+
+  // ---------- login ----------
+  function msgLogin(t, ok) { var m = $('l-msg'); m.textContent = t; m.className = ok ? 'ok' : 'err'; m.hidden = !t; }
+  $('f-login').addEventListener('submit', async function (e) {
+    e.preventDefault(); msgLogin('');
+    var r = await sb.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-senha').value });
+    if (r.error) return msgLogin(/confirm/i.test(r.error.message) ? 'Seu acesso ainda não foi liberado. Me avise no chat que eu libero.' : 'E-mail ou senha incorretos.');
+    iniciar();
+  });
+  $('l-criar').addEventListener('click', async function () {
+    msgLogin('');
+    var senha = $('l-senha').value;
+    if (senha.length < 8) return msgLogin('Digite no campo Senha a senha que você quer usar (mínimo 8 caracteres) e toque de novo aqui.');
+    var r = await sb.auth.signUp({ email: $('l-email').value.trim(), password: senha });
+    if (r.error) return msgLogin(r.error.message);
+    if (r.data.session) return iniciar();
+    msgLogin('Senha criada! Agora me avise no chat pra eu liberar seu acesso, depois é só tocar em Entrar.', true);
+  });
+  $('b-sair').addEventListener('click', async function () { await sb.auth.signOut(); location.reload(); });
+
+  // ---------- painel ----------
+  document.querySelectorAll('#periodo button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      periodo = b.dataset.p;
+      document.querySelectorAll('#periodo button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      carregar();
+    });
+  });
+  $('b-atualizar').addEventListener('click', function () { carregar(); });
+
+  function intervalo() {
+    var ate = new Date(), desde = new Date();
+    if (periodo === 'hoje') desde.setHours(0, 0, 0, 0);
+    else if (periodo === 'tudo') desde = new Date('2026-01-01');
+    else desde = new Date(Date.now() - Number(periodo) * 864e5);
+    return { desde: desde.toISOString(), ate: ate.toISOString() };
+  }
+
+  async function carregar() {
+    try {
+      dados = await api('admin_dados', intervalo());
+      desenhar();
+      $('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) {
+      if (e.message === 'sem-acesso') { await sb.auth.signOut(); mostrarLogin('Esse e-mail não tem acesso ao painel.'); }
+      else $('atualizado').textContent = 'Erro ao atualizar: ' + e.message;
+    }
+  }
+
+  function sessoes(ev, tipos) {
+    var s = new Set();
+    ev.forEach(function (e) { if (tipos.indexOf(e.tipo) >= 0) s.add(e.sessao); });
+    return s;
+  }
+
+  function desenhar() {
+    var ev = dados.eventos || [], ped = dados.pedidos || [];
+    var vis = sessoes(ev, ['visita']), viu = sessoes(ev, ['viu_figurinhas']), ab = sessoes(ev, ['abriu_checkout']);
+    var pre = sessoes(ev, ['preencheu_dados']), esc_ = sessoes(ev, ['escolheu_pix', 'escolheu_cartao']);
+    var ten = sessoes(ev, ['gerou_pix', 'tentou_cartao']);
+    var pagos = ped.filter(function (p) { return p.status === 'aprovado'; });
+    var fat = pagos.reduce(function (a, p) { return a + Number(p.valor || 0); }, 0);
+    var saiu = 0; vis.forEach(function (s) { if (!ab.has(s)) saiu++; });
+    var noGrupo = pagos.filter(function (p) { return p.entrou_grupo; }).length;
+
+    $('k-vis').textContent = vis.size; $('k-vis-s').textContent = 'pessoas diferentes';
+    $('k-ck').textContent = ab.size; $('k-ck-s').textContent = pct(ab.size, vis.size) + ' das visitas';
+    $('k-comp').textContent = pagos.length; $('k-comp-s').textContent = 'conversão ' + pct(pagos.length, vis.size);
+    $('k-fat').textContent = brl(fat); $('k-fat-s').textContent = pagos.length ? 'ticket ' + brl(fat / pagos.length) : 'bruto, antes das taxas';
+    $('k-sair').textContent = saiu; $('k-sair-s').textContent = pct(saiu, vis.size) + ' não abriram o checkout';
+    $('k-grupo').textContent = noGrupo; $('k-grupo-s').textContent = 'de ' + pagos.length + ' compradores';
+
+    var etapas = [['Visitaram', vis.size], ['Viram as figurinhas', viu.size], ['Abriram o checkout', ab.size], ['Preencheram dados', pre.size], ['Escolheram pagamento', esc_.size], ['Geraram Pix / tentaram cartão', ten.size], ['Pagaram', pagos.length]];
+    var max = Math.max(1, vis.size);
+    $('funil').innerHTML = etapas.map(function (e) {
+      return '<div class="r"><span class="t">' + e[0] + '</span><div class="bar"><span style="width:' + Math.max(1, e[1] / max * 100) + '%"></span></div><span class="v">' + e[1] + '<small>' + pct(e[1], vis.size) + '</small></span></div>';
+    }).join('');
+
+    var porDia = {}, n = periodo === 'hoje' ? 1 : periodo === 'tudo' ? 30 : Number(periodo);
+    for (var i = n - 1; i >= 0; i--) { var d = new Date(Date.now() - i * 864e5); porDia[d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })] = 0; }
+    pagos.forEach(function (p) { var k = new Date(p.pago_em || p.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); if (k in porDia) porDia[k]++; });
+    var mx = Math.max(1, Math.max.apply(null, Object.values(porDia)));
+    var ks = Object.keys(porDia);
+    $('dias').innerHTML = ks.map(function (k, i) {
+      var lbl = (ks.length <= 10 || i % Math.ceil(ks.length / 8) === 0) ? k : '';
+      return '<div title="' + k + ': ' + porDia[k] + ' vendas"><small>' + (porDia[k] || '') + '</small><b style="height:' + (porDia[k] / mx * 90) + '%"></b><small>' + lbl + '</small></div>';
+    }).join('');
+    var pix = pagos.filter(function (p) { return p.metodo === 'pix'; }), car = pagos.filter(function (p) { return p.metodo === 'cartao'; });
+    $('pg-pix').textContent = pix.length + ' · ' + brl(pix.length * 5.99);
+    $('pg-cartao').textContent = car.length + ' · ' + brl(car.length * 5.99);
+
+    function topo(campo, el) {
+      var c = {}; var vistos = new Set();
+      ev.forEach(function (e) { if (e.tipo === 'visita' && !vistos.has(e.sessao)) { vistos.add(e.sessao); var k = e[campo] || 'direto'; c[k] = (c[k] || 0) + 1; } });
+      var arr = Object.entries(c).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+      $(el).innerHTML = arr.length ? arr.map(function (a) { return '<div class="r"><span>' + esc(a[0]) + '</span><b>' + a[1] + ' <small style="color:#9A9AA8;font-weight:500">' + pct(a[1], vistos.size) + '</small></b></div>'; }).join('') : '<div class="vazio">Sem visitas no período</div>';
+    }
+    topo('origem', 'origens'); topo('dispositivo', 'aparelhos');
+
+    $('v-qtd').textContent = pagos.length + ' aprovadas';
+    var vendas = ped.filter(function (p) { return p.status !== 'iniciado'; });
+    $('vendas').innerHTML = vendas.length ? vendas.map(function (p) {
+      var met = p.metodo === 'pix' ? 'Pix' : p.metodo === 'cartao' ? 'Cartão' + (p.bandeira ? ' (' + esc(p.bandeira) + ')' : '') : '-';
+      var g = p.status !== 'aprovado' ? '-' : p.entrou_grupo ? '✅ Sim' : 'Ainda não <button class="btn" style="min-height:30px;padding:0 8px;font-size:12px" data-entrou="' + p.id + '">Marcar</button>';
+      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + g + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="vazio">Nenhuma venda no período ainda</td></tr>';
+
+    var limite = Date.now() - 10 * 60 * 1000;
+    var abandonos = ped.filter(function (p) { return p.status !== 'aprovado' && new Date(p.criado_em).getTime() < limite; });
+    $('abandonos').innerHTML = abandonos.length ? abandonos.map(function (p) {
+      var parou = p.status === 'iniciado' ? 'Escolher pagamento' : p.status === 'pendente' ? (p.metodo === 'pix' ? 'Pix gerado, não pagou' : 'Cartão em análise') : 'Cartão ' + p.status;
+      return '<tr><td class="num">' + dt(p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + parou + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="vazio">Nenhum abandono no período</td></tr>';
+
+    var r = dados.robo, on = r && r.visto_em && (Date.now() - new Date(r.visto_em).getTime() < 3 * 60 * 1000);
+    $('robo').querySelector('i').style.background = on ? '#25D366' : '#FF4FA3';
+    $('robo').querySelector('span').textContent = on ? 'Robô ligado' : 'Robô desligado' + (r && r.visto_em ? ' (visto ' + dt(r.visto_em) + ')' : '');
+
+    var c = dados.config || {};
+    if (document.activeElement !== $('c-grupo')) $('c-grupo').value = c.grupo_url || '';
+    if (document.activeElement !== $('c-pub')) $('c-pub').value = c.mp_public_key || '';
+    $('c-tok-h').textContent = c.mp_access_token_ok ? '✅ Access Token configurado. Só preencha pra trocar.' : 'Fica guardado só no servidor. Nunca aparece no site.';
+    $('c-robo').value = c.robo_key || '';
+    $('aviso-mp').hidden = !!(c.mp_access_token_ok && c.mp_public_key);
+  }
+
+  document.addEventListener('click', async function (e) {
+    var id = e.target && e.target.getAttribute && e.target.getAttribute('data-entrou');
+    if (id) { e.target.disabled = true; await api('admin_salvar', { marcar_entrou: id }); carregar(); }
+  });
+  $('c-robo-copiar').addEventListener('click', function () { navigator.clipboard.writeText($('c-robo').value); this.textContent = 'Copiado!'; });
+  $('f-cfg').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    await api('admin_salvar', { grupo_url: $('c-grupo').value, mp_public_key: $('c-pub').value, mp_access_token: $('c-tok').value });
+    $('c-tok').value = ''; $('c-msg').hidden = false; setTimeout(function () { $('c-msg').hidden = true; }, 2500);
+    carregar();
+  });
+
+  function mostrarLogin(msg) { $('tela-painel').hidden = true; $('tela-login').hidden = false; if (msg) msgLogin(msg); }
+  function iniciar() {
+    $('tela-login').hidden = true; $('tela-painel').hidden = false;
+    carregar(); clearInterval(timer); timer = setInterval(carregar, 30000);
+  }
+  sb.auth.getSession().then(function (r) { if (r.data.session) iniciar(); else mostrarLogin(); });
+})();
+</script>
+</body>
+</html>
