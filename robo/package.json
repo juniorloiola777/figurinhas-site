@@ -1,0 +1,19 @@
+{
+  "name": "robo-figurinhas",
+  "version": "1.0.0",
+  "description": "Copia figurinhas de grupos de WhatsApp configurados e envia no seu grupo",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js",
+    "grupos": "node index.js --grupos"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.16",
+    "pino": "^9.5.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
