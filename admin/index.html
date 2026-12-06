@@ -67,6 +67,22 @@ input.inp:focus{border-color:#C6F432}
 .login .card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 .err{color:#FF8CC4;font-size:13px;margin:0}
 .ok{color:#C6F432;font-size:13px;margin:0}
+.rb-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.rb-c{background:#0F0F15;border:1px solid #23232E;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.rb-c h3{margin:0;font-size:15px}
+.rb-s{font-weight:700;font-size:14px}
+.qrbox{background:#fff;border-radius:14px;padding:10px;width:220px;height:220px;box-sizing:border-box;align-self:center}
+.qrbox img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.gl{max-height:260px;overflow:auto;border:1px solid #23232E;border-radius:12px;padding:6px;width:100%;box-sizing:border-box}
+.gl label{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;color:#F4F4F6;font-weight:500;margin:0;cursor:pointer}
+.gl label:hover{background:#17171F}
+.gl input{width:18px;height:18px;accent-color:#C6F432}
+.gl small{color:#9A9AA8;margin-left:auto}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tg label{display:inline-flex;align-items:center;gap:6px;background:#17171F;border:1px solid #2A2A36;border-radius:999px;padding:8px 12px;margin:0;color:#F4F4F6;cursor:pointer}
+.tg input{accent-color:#C6F432}
+.logs{max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;color:#C9C9D4;background:#0F0F15;border:1px solid #23232E;border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.logs div span{color:#6E6E7C;margin-right:8px}
 @media (max-width:600px){.fun .r{grid-template-columns:110px 1fr 56px}.kpi .n{font-size:24px}.dois{grid-template-columns:1fr}}
 </style>
 </head>
@@ -112,6 +128,37 @@ input.inp:focus{border-color:#C6F432}
 <div class="card kpi"><div class="l">Entraram no grupo</div><div class="n" id="k-grupo">0</div><div class="s" id="k-grupo-s"></div></div>
 </div>
 
+<div class="card" id="robo-card">
+<div class="ttl"><h2 style="font-size:17px">Robô do WhatsApp</h2><span id="rb-visto" style="color:#9A9AA8;font-size:12px"></span></div>
+<div id="rb-off" class="hint" style="margin:0 0 12px;font-size:13px" hidden>O robô está desligado. No seu PC, dê dois cliques em <b>iniciar.bat</b>, dentro da pasta <b>robo-figurinhas</b>. Em alguns segundos ele aparece aqui.</div>
+<div class="rb-g">
+<div class="rb-c" id="rb-principal"></div>
+<div class="rb-c" id="rb-envio"></div>
+</div>
+<div class="rb-g" style="margin-top:12px">
+<div class="rb-c">
+<h3>Grupos de onde PEGAR as figurinhas</h3>
+<input class="inp" id="rb-busca" placeholder="Buscar grupo..." style="min-height:38px">
+<div class="gl" id="rb-origem"><div class="vazio">Conecte o WhatsApp principal</div></div>
+</div>
+<div class="rb-c">
+<h3>Grupo onde ENVIAR</h3>
+<div class="gl" id="rb-destino"><div class="vazio">Conecte o WhatsApp do robô</div></div>
+<h3 style="margin-top:6px">O que copiar</h3>
+<div class="tg" id="rb-tipos">
+<label><input type="checkbox" value="figurinha">Figurinha</label>
+<label><input type="checkbox" value="figurinhaAnimada">Animada</label>
+<label><input type="checkbox" value="video">Vídeo / com som</label>
+<label><input type="checkbox" value="gif">GIF</label>
+<label><input type="checkbox" value="audio">Áudio</label>
+</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn pri" id="rb-salvar" type="button">Salvar grupos</button><button class="btn" id="rb-atualizar" type="button">Atualizar lista</button><p id="rb-msg" class="ok" hidden>Salvo! O robô aplica em até 10 segundos.</p></div>
+</div>
+</div>
+<h3 style="font-size:15px;margin:16px 0 8px">O que o robô está fazendo</h3>
+<div class="logs" id="rb-log"><div class="vazio">Sem atividade ainda</div></div>
+</div>
+
 <div class="dois">
 <div class="card"><div class="ttl"><h2 style="font-size:17px">Funil de vendas</h2></div><div class="fun" id="funil"></div></div>
 <div class="card">
@@ -152,6 +199,7 @@ input.inp:focus{border-color:#C6F432}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 (function () {
   var SB_URL = 'https://qnksxpzrzeniwpawgkvc.supabase.co';
@@ -301,7 +349,73 @@ input.inp:focus{border-color:#C6F432}
     $('c-tok-h').textContent = c.mp_access_token_ok ? '✅ Access Token configurado. Só preencha pra trocar.' : 'Fica guardado só no servidor. Nunca aparece no site.';
     $('c-robo').value = c.robo_key || '';
     $('aviso-mp').hidden = !!(c.mp_access_token_ok && c.mp_public_key);
+    desenharRobo();
   }
+
+
+  // ---------- ROBO ----------
+  var rbEditando = false, rbQrPendente = false;
+  function qrImg(txt) {
+    try { var q = qrcode(0, 'L'); q.addData(txt); q.make(); return '<div class="qrbox"><img alt="QR Code" src="' + q.createDataURL(6, 2) + '"></div>'; }
+    catch (e) { return '<div class="hint">Não consegui desenhar o QR. Veja na janela do robô no PC.</div>'; }
+  }
+  function cardConta(el, titulo, sub, c, online, cmd) {
+    var st = (c && c.status) || 'desligado';
+    var h = '<h3>' + titulo + '</h3><span class="hint" style="margin:0">' + sub + '</span>';
+    if (!online) h += '<span class="rb-s" style="color:#FF8CC4">● Robô desligado</span>';
+    else if (st === 'conectado') h += '<span class="rb-s" style="color:#25D366">● Conectado</span>' + (c.numero ? '<span>📱 ' + esc(fone(c.numero)) + (c.nome ? ' · ' + esc(c.nome) : '') + '</span>' : '') + '<button class="btn" type="button" data-cmd="' + cmd + '">Trocar número</button>';
+    else if (st === 'qr') { rbQrPendente = true; h += '<span class="rb-s" style="color:#FFC850">● Esperando leitura do QR Code</span>' + qrImg(c.qr) + '<span class="hint" style="margin:0">No celular desse número: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar aparelho</b> e aponte pra este QR. Ele muda a cada 20 s, a tela atualiza sozinha.</span>'; }
+    else h += '<span class="rb-s" style="color:#FFC850">● ' + (st === 'desconectado' ? 'Reconectando...' : 'Iniciando...') + '</span>';
+    el.innerHTML = h;
+  }
+  function desenharRobo() {
+    var r = dados.robo || {}, info = r.info || {}, cf = dados.config || {};
+    var online = r.visto_em && (Date.now() - new Date(r.visto_em).getTime() < 60 * 1000);
+    rbQrPendente = false;
+    $('rb-off').hidden = !!online;
+    $('rb-visto').textContent = r.visto_em ? 'Último sinal: ' + dt(r.visto_em) : '';
+    var ct = info.contas || {};
+    cardConta($('rb-principal'), 'WhatsApp PRINCIPAL', 'Só lê os grupos e salva as figurinhas. Nunca envia nada.', ct.principal, online, 'trocar_principal');
+    cardConta($('rb-envio'), 'WhatsApp do ROBÔ', 'Envia as figurinhas e aprova a entrada de quem comprou.', ct.envio, online, 'trocar_robo');
+
+    if (!rbEditando) {
+      var atual = info.config || {};
+      var origem = atual.origem || []; try { if (cf.robo_origem) origem = JSON.parse(cf.robo_origem); } catch (e) {}
+      var destino = cf.robo_destino || atual.destino || '';
+      var gp = (info.grupos && info.grupos.principal) || [], ge = (info.grupos && info.grupos.envio) || [];
+      var busca = ($('rb-busca').value || '').toLowerCase();
+      $('rb-origem').innerHTML = gp.length ? gp.filter(function (g) { return !busca || g.nome.toLowerCase().indexOf(busca) >= 0 || origem.indexOf(g.id) >= 0; }).map(function (g) {
+        return '<label><input type="checkbox" name="rb-o" value="' + esc(g.id) + '"' + (origem.indexOf(g.id) >= 0 ? ' checked' : '') + '>' + esc(g.nome) + '<small>' + g.membros + ' pessoas</small></label>';
+      }).join('') : '<div class="vazio">Conecte o WhatsApp principal</div>';
+      $('rb-destino').innerHTML = ge.length ? ge.map(function (g) {
+        return '<label><input type="radio" name="rb-d" value="' + esc(g.id) + '"' + (g.id === destino ? ' checked' : '') + '>' + esc(g.nome) + (g.avisos ? ' 📢' : '') + '<small>' + g.membros + ' pessoas</small></label>';
+      }).join('') : '<div class="vazio">Conecte o WhatsApp do robô</div>';
+      var tipos = atual.tipos || { figurinha: true, figurinhaAnimada: true, video: true, gif: true, audio: false };
+      try { if (cf.robo_tipos) tipos = JSON.parse(cf.robo_tipos); } catch (e) {}
+      document.querySelectorAll('#rb-tipos input').forEach(function (i) { i.checked = !!tipos[i.value]; });
+    }
+    var lg = (info.log || []).slice().reverse();
+    $('rb-log').innerHTML = lg.length ? lg.map(function (l) { return '<div><span>' + new Date(l.em).toLocaleTimeString('pt-BR') + '</span>' + esc(l.t) + '</div>'; }).join('') : '<div class="vazio">Sem atividade ainda</div>';
+    clearTimeout(rbTimer); if (rbQrPendente || !online) rbTimer = setTimeout(carregar, 5000);
+  }
+  var rbTimer = null;
+  ['rb-origem', 'rb-destino', 'rb-tipos'].forEach(function (id) { $(id).addEventListener('change', function () { rbEditando = true; }); });
+  $('rb-busca').addEventListener('input', function () { var e = rbEditando; rbEditando = false; if (dados) desenharRobo(); rbEditando = e; });
+  $('rb-salvar').addEventListener('click', async function () {
+    var origem = Array.prototype.map.call(document.querySelectorAll('input[name=rb-o]:checked'), function (i) { return i.value; });
+    var d = document.querySelector('input[name=rb-d]:checked');
+    var tipos = {}; document.querySelectorAll('#rb-tipos input').forEach(function (i) { tipos[i.value] = i.checked; });
+    await api('admin_salvar', { robo_origem: JSON.stringify(origem), robo_destino: d ? d.value : '', robo_tipos: JSON.stringify(tipos) });
+    rbEditando = false; $('rb-msg').hidden = false; setTimeout(function () { $('rb-msg').hidden = true; }, 3000);
+    carregar();
+  });
+  $('rb-atualizar').addEventListener('click', async function () { await api('admin_salvar', { robo_comando: 'atualizar_grupos' }); setTimeout(carregar, 4000); });
+  document.addEventListener('click', async function (e) {
+    var cmd = e.target && e.target.getAttribute && e.target.getAttribute('data-cmd');
+    if (!cmd) return;
+    if (!confirm('Desconectar esse número do robô e gerar um QR Code novo?')) return;
+    e.target.disabled = true; await api('admin_salvar', { robo_comando: cmd }); setTimeout(carregar, 4000);
+  });
 
   document.addEventListener('click', async function (e) {
     var id = e.target && e.target.getAttribute && e.target.getAttribute('data-entrou');

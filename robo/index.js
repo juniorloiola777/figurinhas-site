@@ -35,10 +35,19 @@ const INICIO = Date.now();
 
 const logger = pino({ level: 'silent' });
 
+const estado = {
+  contas: { principal: { status: 'iniciando' }, envio: { status: 'iniciando' } },
+  grupos: { principal: [], envio: [] },
+  log: [],
+};
 function log(...args) {
   const hora = new Date().toLocaleTimeString('pt-BR');
   console.log(`[${hora}]`, ...args);
+  estado.log.push({ em: new Date().toISOString(), t: args.map(String).join(' ') });
+  if (estado.log.length > 80) estado.log.splice(0, estado.log.length - 80);
 }
+const MODO_PAINEL_FORCADO = process.argv.includes('--painel');
+const MODO_TERMINAL = process.argv.includes('--terminal') || process.argv.includes('--configurar');
 
 function lerConfig() {
   const cfg = JSON.parse(fs.readFileSync(ARQ_CONFIG, 'utf8'));
@@ -250,6 +259,8 @@ async function conectar(conta, aoAbrir) {
   sock.ev.on('connection.update', async (u) => {
     const { connection, lastDisconnect, qr } = u;
     if (qr) {
+      if (estado.contas[conta.nome]) estado.contas[conta.nome] = { status: 'qr', qr, em: new Date().toISOString() };
+      if (modoPainel) { log(`${conta.rotulo}: QR Code novo no painel (/admin) esperando leitura`); pingAgora(); }
       console.log(`\n===== ${conta.rotulo} =====`);
       console.log('No celular desse numero: WhatsApp > Aparelhos conectados > Conectar aparelho, e escaneie:\n');
       qrcode.generate(qr, { small: true });
@@ -257,6 +268,11 @@ async function conectar(conta, aoAbrir) {
     if (connection === 'open') {
       conta.falhas = 0;
       contas[conta.nome].sock = sock;
+      if (estado.contas[conta.nome]) {
+        const numero = String(sock.user?.id || '').split(':')[0].split('@')[0];
+        estado.contas[conta.nome] = { status: 'conectado', numero, nome: sock.user?.name || '' };
+        atualizarGrupos(conta.nome).then(pingAgora);
+      }
       log(`${conta.rotulo}: conectada!`);
       if (!abriuAntes) {
         abriuAntes = true;
@@ -265,6 +281,7 @@ async function conectar(conta, aoAbrir) {
     }
     if (connection === 'close') {
       contas[conta.nome].sock = null;
+      if (estado.contas[conta.nome] && estado.contas[conta.nome].status !== 'qr') estado.contas[conta.nome] = { status: 'desconectado' };
       const codigo = lastDisconnect?.error?.output?.statusCode;
       const motivo = lastDisconnect?.error?.message || '';
       conta.falhas = (conta.falhas || 0) + 1;
@@ -278,6 +295,13 @@ async function conectar(conta, aoAbrir) {
         return;
       }
       if (codigo === DisconnectReason.loggedOut) {
+        if (modoPainel || conta.trocando) {
+          conta.trocando = false;
+          log(`${conta.rotulo}: desconectado do WhatsApp. Gerando QR Code novo...`);
+          try { fs.rmSync(conta.pasta, { recursive: true, force: true }); } catch (_) {}
+          setTimeout(() => conectar(conta, null), 2000);
+          return;
+        }
         log(`${conta.rotulo}: o WhatsApp desconectou. Apague a pasta "${path.relative(PASTA, conta.pasta)}" e rode de novo pra escanear o QR.`);
         process.exit(1);
       }
@@ -487,9 +511,9 @@ async function pingServidor() {
 function iniciarSite() {
   const cfg = lerConfig();
   if (!cfg.roboKey) { log('SITE: robo sem chave do painel. Pra ligar as vendas automaticas: node index.js --chave SUA_CHAVE'); return; }
-  sincronizarCompradores(); pingServidor();
+  sincronizarCompradores();
   setInterval(sincronizarCompradores, 30000);
-  setInterval(pingServidor, 60000);
+  if (!modoPainel) { pingServidor(); setInterval(pingServidor, 60000); }
   log('SITE: conectado ao painel. Compras aprovadas sao liberadas sozinhas.');
 }
 
@@ -502,6 +526,91 @@ function iniciarPorteiro() {
   };
   rodar();
   porteiroTimer = setInterval(rodar, 20000);
+}
+
+
+// ---------- MODO PAINEL: tudo controlado pelo /admin ----------
+let modoPainel = false;
+let ultimoComando = null;
+let pingTimer = null;
+async function atualizarGrupos(nome) {
+  const s = contas[nome]?.sock;
+  if (!s) return;
+  try {
+    const g = await s.groupFetchAllParticipating();
+    estado.grupos[nome] = Object.values(g)
+      .map((x) => ({ id: x.id, nome: x.subject || '(sem nome)', membros: (x.participants || []).length, avisos: !!x.isCommunityAnnounce }))
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+  } catch (err) {
+    log('Erro ao listar grupos:', err?.message || err);
+  }
+}
+function pingAgora() {
+  clearTimeout(pingTimer);
+  pingTimer = setTimeout(sincronizarPainel, 300);
+}
+async function sincronizarPainel() {
+  try {
+    const atual = lerConfig();
+    await chamarServidor('robo_ping', { info: { versao: 4, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos } } });
+    const c = await chamarServidor('robo_config');
+    if (c) {
+      const mud = {};
+      if (Array.isArray(c.origem)) mud.gruposOrigem = c.origem;
+      if (typeof c.destino === 'string') mud.grupoDestino = c.destino;
+      if (c.tipos && typeof c.tipos === 'object') mud.tipos = c.tipos;
+      const antes = JSON.stringify(lerConfig().gruposOrigem) + lerConfig().grupoDestino;
+      salvarConfig(mud);
+      const depois = JSON.stringify(lerConfig().gruposOrigem) + lerConfig().grupoDestino;
+      if (antes !== depois) log(`Grupos atualizados pelo painel: ${lerConfig().gruposOrigem.length} de origem, destino ${lerConfig().grupoDestino ? 'definido' : 'nao definido'}`);
+      if (c.comando && c.comando.id && c.comando.id !== ultimoComando) {
+        ultimoComando = c.comando.id;
+        await executarComando(c.comando.cmd);
+      }
+    }
+  } catch (err) {
+    // sem internet: tenta de novo no proximo ciclo
+  }
+}
+async function executarComando(cmd) {
+  const mapa = { trocar_principal: 'principal', trocar_robo: 'envio' };
+  if (mapa[cmd]) {
+    const nome = mapa[cmd];
+    const c = contas[nome];
+    log(`Painel pediu pra trocar o numero da conta ${nome === 'principal' ? 'PRINCIPAL' : 'DO ROBO'}...`);
+    if (c) c.conta.trocando = true;
+    try { if (c?.sock) await c.sock.logout(); } catch (_) {}
+    if (c && !c.sock) {
+      try { fs.rmSync(c.conta.pasta, { recursive: true, force: true }); } catch (_) {}
+      setTimeout(() => conectar(c.conta, null), 1000);
+    }
+  } else if (cmd === 'atualizar_grupos') {
+    await atualizarGrupos('principal'); await atualizarGrupos('envio');
+    log('Lista de grupos atualizada.');
+  }
+  pingAgora();
+}
+async function iniciarPainel() {
+  modoPainel = true;
+  await carregarBaileys();
+  salvarConfig({ duasContas: true, enviarNoGrupo: true, salvarNaPasta: true });
+  const cfg = lerConfig();
+  const [principal, envio] = configurarContas(cfg);
+  filaGetSock = () => (contas.envio ? contas.envio.sock : null);
+  console.log('\n==================================================');
+  console.log('  ROBO LIGADO NO MODO PAINEL');
+  console.log('  Abra o painel (/admin) pra conectar os WhatsApps,');
+  console.log('  ler os QR Codes e escolher os grupos.');
+  console.log('  Pode minimizar esta janela. Pra desligar: Ctrl + C');
+  console.log('==================================================\n');
+  log('Robo ligado. Conectando os WhatsApps...');
+  conectar(principal, null);
+  conectar(envio, null);
+  iniciarSite();
+  if (cfg.porteiro) iniciarPorteiro();
+  sincronizarPainel();
+  setInterval(sincronizarPainel, 8000);
+  setInterval(() => { atualizarGrupos('principal'); atualizarGrupos('envio'); }, 10 * 60 * 1000);
 }
 
 let rlInterface = null;
@@ -629,7 +738,16 @@ process.on('SIGINT', () => {
   process.exit(0);
 });
 
-iniciar().catch((e) => {
+(async () => {
+  const iChave = process.argv.indexOf('--chave');
+  if (iChave > 0 && process.argv[iChave + 1]) {
+    salvarConfig({ roboKey: process.argv[iChave + 1].trim() });
+    console.log('Chave do painel salva!');
+  }
+  const temChave = !!lerConfig().roboKey;
+  if ((temChave && !MODO_TERMINAL) || MODO_PAINEL_FORCADO) return iniciarPainel();
+  return iniciar();
+})().catch((e) => {
   console.error('Falha ao iniciar:', e);
   process.exit(1);
 });
