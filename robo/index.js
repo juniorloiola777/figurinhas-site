@@ -101,20 +101,22 @@ function salvarVistas() {
 }
 
 // ---------- identifica o tipo de midia ----------
+// Procura a midia em qualquer "embrulho" (temporaria, visualizacao unica, album,
+// figurinha nova, encaminhada etc.), ate 6 niveis para dentro.
+const TIPOS_MIDIA = ['stickerMessage', 'videoMessage', 'ptvMessage', 'audioMessage'];
 function desembrulhar(message) {
-  let m = message;
-  for (let i = 0; i < 5 && m; i++) {
-    const dentro =
-      m.ephemeralMessage?.message ||
-      m.viewOnceMessage?.message ||
-      m.viewOnceMessageV2?.message ||
-      m.viewOnceMessageV2Extension?.message ||
-      m.documentWithCaptionMessage?.message ||
-      m.editedMessage?.message;
-    if (!dentro) break;
-    m = dentro;
-  }
-  return m;
+  const visitar = (m, n) => {
+    if (!m || typeof m !== 'object' || n > 6) return null;
+    for (const t of TIPOS_MIDIA) if (m[t]) return m;
+    for (const [k, v] of Object.entries(m)) {
+      if (!v || typeof v !== 'object' || k === 'contextInfo' || k === 'messageContextInfo' || Buffer.isBuffer(v) || v instanceof Uint8Array) continue;
+      if (!/message$/i.test(k)) continue;
+      const achou = visitar(v.message && typeof v.message === 'object' ? v.message : v, n + 1);
+      if (achou) return achou;
+    }
+    return null;
+  };
+  return visitar(message, 0) || message;
 }
 
 function classificar(m, tipos) {
@@ -125,10 +127,13 @@ function classificar(m, tipos) {
     if (!animada && !tipos.figurinha) return null;
     return { tipo: 'sticker', midia: m.stickerMessage, animada };
   }
-  if (m.videoMessage) {
-    const gif = !!m.videoMessage.gifPlayback;
-    if (gif && tipos.gif) return { tipo: 'gif', midia: m.videoMessage };
-    if (!gif && tipos.video) return { tipo: 'video', midia: m.videoMessage };
+  const v = m.videoMessage || m.ptvMessage;
+  if (v) {
+    // "figurinha com som" = video em loop (gifPlayback) COM audio.
+    // A opcao "Video / com som" do painel liga as duas coisas.
+    const gif = !!v.gifPlayback;
+    if (gif && (tipos.gif || tipos.video)) return { tipo: 'gif', midia: v };
+    if (!gif && tipos.video) return { tipo: 'video', midia: v };
     return null;
   }
   if (m.audioMessage && tipos.audio) {
@@ -328,14 +333,16 @@ async function conectar(conta, aoAbrir) {
           const conteudo = desembrulhar(msg.message);
           const achado = classificar(conteudo, cfg.tipos);
           if (!achado) {
-            const tipoMsg = conteudo ? Object.keys(conteudo).filter((k) => k !== 'messageContextInfo')[0] : '?';
-            if (tipoMsg && /video|audio|sticker|image/i.test(tipoMsg)) log(`Chegou ${tipoMsg} no grupo de origem, mas esse tipo esta desligado no config.json`);
+            const chaves = conteudo ? Object.keys(conteudo).filter((k) => k !== 'messageContextInfo' && k !== 'senderKeyDistributionMessage') : [];
+            if (!msg.message) log('Chegou uma mensagem no grupo de origem que o robo nao conseguiu abrir (criptografia). Manda de novo.');
+            else if (chaves.some((k) => /video|audio|sticker|ptv/i.test(k))) log(`Chegou ${chaves.join(', ')} no grupo de origem, mas esse tipo esta desligado no painel.`);
+            else if (chaves.length && !chaves.every((k) => /^(conversation|extendedTextMessage|reactionMessage|protocolMessage|imageMessage|pollUpdateMessage)$/.test(k))) log(`Tipo de mensagem desconhecido no grupo de origem: ${chaves.join(', ')}`);
             continue;
           }
 
           const chave = chaveDaMidia(achado.midia);
           if (cfg.ignorarRepetidas && chave && vistas.has(chave)) {
-            log('Repetida, ignorando.');
+            log(`Repetida (${achado.tipo}), ignorando - essa ja foi enviada antes.`);
             continue;
           }
           if (chave && fila.some((f) => f.chave === chave)) continue;
