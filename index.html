@@ -163,7 +163,7 @@ summary::-webkit-details-marker{display:none}
 </div>
 
 <!-- AMOSTRA -->
-<div class="m-sec" style="max-width: 1160px; margin: 0 auto; padding: 24px 24px 88px; display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center">
+<div id="figurinhas" class="m-sec" style="scroll-margin-top: 20px; max-width: 1160px; margin: 0 auto; padding: 24px 24px 88px; display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center">
 <div style="display: flex; flex-direction: column; gap: 12px; align-items: center">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(32px, 4vw, 48px); line-height: 1.1">Uma amostra do que vem no pack</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #B9B9C6; max-width: 560px">Você nunca mais vai ficar sem figurinhas: todos os dias, milhares de novas figurinhas com áudio.</p>
@@ -555,6 +555,7 @@ Pagamento seguro via Mercado Pago
   }
   function fechar() { ck.hidden = true; document.body.style.overflow = ''; }
   document.querySelectorAll('[data-abrir]').forEach(function (a) { a.addEventListener('click', abrir); });
+  try { if (new URLSearchParams(location.search).get('abrir') === 'checkout') setTimeout(abrir, 600); } catch (e) {}
   $('ck-fechar').addEventListener('click', fechar);
   ck.addEventListener('click', function (e) { if (e.target === ck) fechar(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ck.hidden) fechar(); });
