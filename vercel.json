@@ -1,7 +1,44 @@
 {
   "cleanUrls": true,
   "headers": [
-    { "source": "/m/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
-    { "source": "/admin(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Cache-Control", "value": "no-store" }] }
+    {
+      "source": "/m/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/bio",
+      "destination": "/?utm_source=linktree",
+      "permanent": false
+    },
+    {
+      "source": "/pix",
+      "destination": "/?utm_source=linktree&abrir=checkout",
+      "permanent": false
+    },
+    {
+      "source": "/ver",
+      "destination": "/?utm_source=linktree#figurinhas",
+      "permanent": false
+    }
   ]
 }
