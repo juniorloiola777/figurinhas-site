@@ -339,7 +339,14 @@ async function conectar(conta, aoAbrir) {
           const achado = classificar(conteudo, cfg.tipos);
           if (!achado) {
             const chaves = conteudo ? Object.keys(conteudo).filter((k) => k !== 'messageContextInfo' && k !== 'senderKeyDistributionMessage') : [];
-            if (!msg.message) log('Chegou uma mensagem no grupo de origem que o robo nao conseguiu abrir (criptografia). Manda de novo.');
+            try {
+              const pastaD = path.join(PASTA, 'dados', 'desconhecidas');
+              fs.mkdirSync(pastaD, { recursive: true });
+              const limpo = JSON.stringify(msg, (k, v) => (v && (v.type === 'Buffer' || v instanceof Uint8Array) ? '[bytes]' : v), 2);
+              fs.writeFileSync(path.join(pastaD, Date.now() + '.json'), limpo.slice(0, 20000));
+            } catch (_) {}
+            if (!msg.message) log(`Chegou uma mensagem que o robo nao conseguiu abrir (stub ${msg.messageStubType || '-'} ${(msg.messageStubParameters || []).join(' ')}).`);
+            else if (!chaves.length) log('Chegou uma mensagem de tipo novo do WhatsApp que o robo ainda nao entende.');
             else if (chaves.some((k) => /video|audio|sticker|ptv/i.test(k))) log(`Chegou ${chaves.join(', ')} no grupo de origem, mas esse tipo esta desligado no painel.`);
             else if (chaves.length && !chaves.every((k) => /^(conversation|extendedTextMessage|reactionMessage|protocolMessage|imageMessage|pollUpdateMessage)$/.test(k))) log(`Tipo de mensagem desconhecido no grupo de origem: ${chaves.join(', ')}`);
             continue;
