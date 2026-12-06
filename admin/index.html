@@ -97,6 +97,7 @@ input.inp:focus{border-color:#C6F432}
 <p id="l-msg" class="err" hidden></p>
 <button class="btn pri" type="submit">Entrar</button>
 <button class="btn" type="button" id="l-criar">Primeiro acesso: criar minha senha</button>
+<button class="btn" type="button" id="l-esqueci">Esqueci minha senha</button>
 </form>
 </div>
 
@@ -245,6 +246,20 @@ input.inp:focus{border-color:#C6F432}
     msgLogin('Senha criada! Agora me avise no chat pra eu liberar seu acesso, depois é só tocar em Entrar.', true);
   });
   $('b-sair').addEventListener('click', async function () { await sb.auth.signOut(); location.reload(); });
+  $('l-esqueci').addEventListener('click', async function () {
+    var em = $('l-email').value.trim();
+    var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/admin/' });
+    $('l-msg').hidden = false;
+    $('l-msg').textContent = r.error ? 'Não consegui enviar: ' + r.error.message : 'Enviei um link pro seu e-mail. Abra ele neste aparelho pra criar a senha nova (olhe também o spam).';
+  });
+  sb.auth.onAuthStateChange(async function (ev) {
+    if (ev !== 'PASSWORD_RECOVERY') return;
+    var n1 = prompt('Crie sua nova senha (mínimo 8 caracteres):');
+    if (!n1 || n1.length < 8) { alert('A senha precisa ter pelo menos 8 caracteres. Peça o link de novo.'); return; }
+    var r = await sb.auth.updateUser({ password: n1 });
+    alert(r.error ? 'Não consegui salvar: ' + r.error.message : 'Senha nova salva!');
+    location.replace(location.origin + '/admin/');
+  });
   $('b-senha').addEventListener('click', async function () {
     var n1 = prompt('Digite a nova senha (mínimo 8 caracteres):');
     if (!n1) return;
