@@ -24,6 +24,61 @@ async function carregarBaileys() {
   fetchLatestBaileysVersion = pick('fetchLatestBaileysVersion');
   Browsers = pick('Browsers');
   if (typeof makeWASocket !== 'function') throw new Error('Nao consegui carregar a Baileys.');
+  instalarBruto(pick('proto'));
+}
+
+// ---------- mensagens de tipo novo (ex.: figurinha com som) ----------
+// A biblioteca ainda nao conhece o formato novo e jogaria o conteudo fora.
+// Guardamos os bytes originais de cada mensagem e, na hora de enviar,
+// repassamos exatamente os mesmos bytes (igual ao "encaminhar" do celular).
+const BRUTO = Symbol.for('fig.bruto');
+const ENVIAR_BRUTO = Symbol.for('fig.enviarBruto');
+// tira do pacote o que e so do remetente original (chaves de grupo, contexto)
+function limparBruto(b) {
+  const tirar = new Set([2, 15, 31, 35]);
+  const partes = [];
+  let i = 0;
+  const varint = () => { let v = 0, mul = 1, x; do { x = b[i++]; v += (x & 0x7f) * mul; mul *= 128; } while (x & 0x80 && i < b.length); return v; };
+  while (i < b.length) {
+    const ini = i;
+    const chave = varint();
+    const campo = Math.floor(chave / 8), tipo = chave & 7;
+    if (tipo === 0) varint();
+    else if (tipo === 1) i += 8;
+    else if (tipo === 2) { const n = varint(); i += n; }
+    else if (tipo === 5) i += 4;
+    else return null; // formato inesperado
+    if (i > b.length) return null;
+    if (!tirar.has(campo)) partes.push(b.subarray(ini, i));
+  }
+  const total = partes.reduce((t, p) => t + p.length, 0);
+  const out = new Uint8Array(total);
+  let o = 0;
+  for (const p of partes) { out.set(p, o); o += p.length; }
+  return out;
+}
+function instalarBruto(proto) {
+  const P = proto && proto.Message;
+  if (!P || P.__brutoOk) return;
+  const dec = P.decode, enc = P.encode;
+  P.decode = function (r, l, e, n) {
+    let bytes = null;
+    try {
+      if (r instanceof Uint8Array) bytes = Uint8Array.prototype.slice.call(r);
+      else if (r && r.buf && typeof l === 'number') bytes = Uint8Array.prototype.slice.call(r.buf, r.pos, r.pos + l);
+    } catch (_) {}
+    const m = dec.apply(this, arguments);
+    if (bytes && m && typeof m === 'object') m[BRUTO] = bytes;
+    return m;
+  };
+  P.encode = function (m, w) {
+    const bytes = m && m[ENVIAR_BRUTO] ? m[BRUTO] : null;
+    if (!bytes) return enc.apply(this, arguments);
+    if (!w) w = enc.call(this, {});
+    w._push((val, buf, pos) => { for (let i = 0; i < val.length; i++) buf[pos + i] = val[i]; }, bytes.length, bytes);
+    return w;
+  };
+  P.__brutoOk = true;
 }
 
 const PASTA = __dirname;
@@ -202,6 +257,14 @@ async function processarFila(getSock) {
 }
 
 async function enviar(sock, destino, item) {
+  if (item.tipo === 'bruto') {
+    const m = {};
+    m[BRUTO] = item.bytes;
+    m[ENVIAR_BRUTO] = true;
+    const id = '3EB0' + require('crypto').randomBytes(8).toString('hex').toUpperCase();
+    await sock.relayMessage(destino, m, { messageId: id });
+    return;
+  }
   if (item.tipo === 'sticker') {
     await sock.sendMessage(destino, { sticker: item.buffer });
   } else if (item.tipo === 'gif') {
@@ -346,6 +409,17 @@ async function conectar(conta, aoAbrir) {
               fs.writeFileSync(path.join(pastaD, Date.now() + '.json'), limpo.slice(0, 20000));
             } catch (_) {}
             if (!msg.message) log(`Chegou uma mensagem que o robo nao conseguiu abrir (stub ${msg.messageStubType || '-'} ${(msg.messageStubParameters || []).join(' ')}).`);
+            else if (!chaves.length && msg.message[BRUTO] && cfg.enviarNoGrupo && (cfg.tipos.video || cfg.tipos.gif)) {
+              const bytes = limparBruto(msg.message[BRUTO]);
+              if (!bytes || !bytes.length) { log('Chegou uma mensagem de tipo novo, mas vazia.'); continue; }
+              const chaveB = require('crypto').createHash('sha256').update(bytes).digest('base64');
+              if (cfg.ignorarRepetidas && vistas.has(chaveB)) log('Repetida (figurinha com som), ignorando.');
+              else if (!fila.some((f) => f.chave === chaveB)) {
+                fila.push({ tipo: 'bruto', bytes, chave: chaveB });
+                log(`Nova figurinha com som (formato novo) detectada. Fila: ${fila.length}`);
+                processarFila(filaGetSock);
+              }
+            }
             else if (!chaves.length) log('Chegou uma mensagem de tipo novo do WhatsApp que o robo ainda nao entende.');
             else if (chaves.some((k) => /video|audio|sticker|ptv/i.test(k))) log(`Chegou ${chaves.join(', ')} no grupo de origem, mas esse tipo esta desligado no painel.`);
             else if (chaves.length && !chaves.every((k) => /^(conversation|extendedTextMessage|reactionMessage|protocolMessage|imageMessage|pollUpdateMessage)$/.test(k))) log(`Tipo de mensagem desconhecido no grupo de origem: ${chaves.join(', ')}`);
@@ -571,7 +645,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 6, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos } } });
+    await chamarServidor('robo_ping', { info: { versao: 7, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
