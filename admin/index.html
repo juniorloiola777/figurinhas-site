@@ -113,6 +113,7 @@ input.inp:focus{border-color:#C6F432}
 <button data-p="tudo" aria-pressed="false">Tudo</button>
 </div>
 <button class="btn" id="b-atualizar">Atualizar</button>
+<button class="btn" id="b-senha">Trocar senha</button>
 <button class="btn" id="b-sair">Sair</button>
 </div>
 </div>
@@ -244,6 +245,15 @@ input.inp:focus{border-color:#C6F432}
     msgLogin('Senha criada! Agora me avise no chat pra eu liberar seu acesso, depois é só tocar em Entrar.', true);
   });
   $('b-sair').addEventListener('click', async function () { await sb.auth.signOut(); location.reload(); });
+  $('b-senha').addEventListener('click', async function () {
+    var n1 = prompt('Digite a nova senha (mínimo 8 caracteres):');
+    if (!n1) return;
+    if (n1.length < 8) { alert('A senha precisa ter pelo menos 8 caracteres.'); return; }
+    var n2 = prompt('Digite a nova senha de novo:');
+    if (n1 !== n2) { alert('As senhas não são iguais. Tente de novo.'); return; }
+    var r = await sb.auth.updateUser({ password: n1 });
+    alert(r.error ? 'Não consegui trocar: ' + r.error.message : 'Senha trocada! Use a nova da próxima vez.');
+  });
 
   // ---------- painel ----------
   document.querySelectorAll('#periodo button').forEach(function (b) {
