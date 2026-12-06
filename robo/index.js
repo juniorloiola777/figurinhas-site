@@ -317,9 +317,13 @@ async function conectar(conta, aoAbrir) {
 
   if (conta.ler) {
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-      if (type !== 'notify' && type !== 'append') return;
       const cfg = lerConfig();
       if (!prontoPraRodar(cfg)) return;
+      if (type !== 'notify' && type !== 'append') {
+        const n = messages.filter((m) => cfg.gruposOrigem.includes(m.key?.remoteJid)).length;
+        if (n) log(`Chegaram ${n} mensagem(ns) do grupo de origem como "${type}" (ignoradas).`);
+        return;
+      }
 
       for (const msg of messages) {
         try {
@@ -327,7 +331,8 @@ async function conectar(conta, aoAbrir) {
           if (!de || !cfg.gruposOrigem.includes(de)) continue;
           // ignora mensagens antigas (sincronizacao de historico ao conectar)
           const ts = Number(msg.messageTimestamp?.low ?? msg.messageTimestamp ?? 0) * 1000;
-          if (ts && ts < INICIO - 60000) continue;
+          // pega tambem o que chegou enquanto o robo estava desligado (ate 30 min antes)
+          if (ts && ts < INICIO - 30 * 60000) continue;
           if (de === cfg.grupoDestino) continue;
 
           const conteudo = desembrulhar(msg.message);
