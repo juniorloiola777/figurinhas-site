@@ -454,6 +454,18 @@ Pagamento seguro via Mercado Pago
     } catch (e) { return 'anon-' + Date.now(); }
   }
   var SESSAO = sid();
+  var LOJA = window.FIG_LOJA === '999' ? '999' : '599';
+  var PRECO = LOJA === '999' ? 9.99 : 5.99;
+  // afiliado: ?ref=codigo (ou /a/codigo). Vale por 30 dias, o ultimo link clicado ganha.
+  var REF = (function () {
+    try {
+      var r = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30);
+      if (r) { localStorage.setItem('fig_ref', JSON.stringify({ c: r, t: Date.now() })); return r; }
+      var g = JSON.parse(localStorage.getItem('fig_ref') || 'null');
+      if (g && g.c && Date.now() - g.t < 30 * 864e5) return g.c;
+    } catch (e) {}
+    return '';
+  })();
   var DISP = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'celular' : 'computador';
   var ORIGEM = (function () {
     var p = new URLSearchParams(location.search);
@@ -475,7 +487,7 @@ Pagamento seguro via Mercado Pago
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || 'Erro'); return j; }); });
   }
 
-  evento('visita', { pagina: location.pathname }, true);
+  evento('visita', { pagina: location.pathname, ref: REF || undefined, loja: LOJA }, true);
   var gal = document.querySelector('.m-gal');
   if (gal && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (en, ob) {
@@ -566,7 +578,7 @@ Pagamento seguro via Mercado Pago
     if (!v.ok) return erro(1, v.msg);
     erro(1, '');
     var b = $('ck-ir'); b.disabled = true; b.style.opacity = .7;
-    api('iniciar', { sessao: SESSAO, nome: nome.value, email: email.value, whatsapp: fone.value })
+    api('iniciar', { sessao: SESSAO, nome: nome.value, email: email.value, whatsapp: fone.value, ref: REF, loja: LOJA })
       .then(function (r) {
         pedido = r.pedido;
         try { localStorage.setItem('fig_pedido', pedido); localStorage.setItem('fig_fone', fone.value); } catch (e) {}
@@ -633,9 +645,9 @@ Pagamento seguro via Mercado Pago
       if (!key) { erro(2, 'Pagamento com cartão indisponível no momento. Use o Pix.'); return; }
       var mp = new MercadoPago(key, { locale: 'pt-BR' });
       mp.bricks().create('cardPayment', 'brick', {
-        initialization: { amount: 5.99, payer: { email: email.value.trim() } },
+        initialization: { amount: PRECO, payer: { email: email.value.trim() } },
         customization: {
-          visual: { style: { theme: 'dark', customVariables: { baseColor: '#C6F432', formBackgroundColor: '#15151C', inputBackgroundColor: '#0D0D12' } }, texts: { formSubmit: 'Pagar R$ 5,99' } },
+          visual: { style: { theme: 'dark', customVariables: { baseColor: '#C6F432', formBackgroundColor: '#15151C', inputBackgroundColor: '#0D0D12' } }, texts: { formSubmit: 'Pagar R$ ' + PRECO.toFixed(2).replace('.', ',') } },
           paymentMethods: { maxInstallments: 1, minInstallments: 1, types: { excluded: ['debit_card'] } },
         },
         callbacks: {

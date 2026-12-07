@@ -178,6 +178,18 @@ input.inp:focus{border-color:#C6F432}
 <div class="card"><div class="ttl"><h2 style="font-size:17px">Aparelho</h2></div><div class="lista" id="aparelhos"></div></div>
 </div>
 
+<div class="card" id="af-card">
+<div class="ttl"><h2 style="font-size:17px">Afiliados</h2><span id="af-total" style="color:#9A9AA8"></span></div>
+<p class="hint" style="margin:0 0 12px;font-size:13px">Cadastro dos amigos: <a id="af-link-cad" target="_blank" rel="noopener" style="color:#C6F432">figurinhasvip.vercel.app/afiliado#cadastro</a>. Eles colocam a chave Pix lá. Toda sexta você paga o valor "A pagar" no Pix e clica em <b>Marquei como pago</b>.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+<div><label for="af-p999" style="font-size:12px">Padrão no site de R$ 9,99</label><input class="inp" id="af-p999" inputmode="decimal" style="width:120px;min-height:40px"></div>
+<div><label for="af-p599" style="font-size:12px">Padrão no site de R$ 5,99</label><input class="inp" id="af-p599" inputmode="decimal" style="width:120px;min-height:40px"></div>
+<button class="btn" type="button" id="af-salvar-padrao">Salvar padrão</button>
+<span id="af-msg" class="ok" hidden></span>
+</div>
+<div class="tw"><table><thead><tr><th>Afiliado</th><th>Código</th><th>Vendas</th><th>Ganha 9,99</th><th>Ganha 5,99</th><th>A pagar</th><th>Chave Pix</th><th></th></tr></thead><tbody id="af-lista"><tr><td colspan="8" class="vazio">Carregando…</td></tr></tbody></table></div>
+</div>
+
 <div class="card">
 <div class="ttl"><h2 style="font-size:17px">Vendas</h2><span id="v-qtd" style="color:#9A9AA8"></span></div>
 <div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Pagamento</th><th>Valor</th><th>Status</th><th>No grupo</th></tr></thead><tbody id="vendas"></tbody></table></div>
@@ -292,12 +304,56 @@ input.inp:focus{border-color:#C6F432}
     try {
       dados = await api('admin_dados', intervalo());
       desenhar();
+      carregarAfiliados();
       $('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } catch (e) {
       if (e.message === 'sem-acesso') { await sb.auth.signOut(); mostrarLogin('Esse e-mail não tem acesso ao painel.'); }
       else $('atualizado').textContent = 'Erro ao atualizar: ' + e.message;
     }
   }
+
+
+  // ---------- afiliados ----------
+  var afDados = null;
+  function num(v) { var n = String(v).replace(',', '.').trim(); return n === '' ? '' : Number(n); }
+  async function carregarAfiliados() {
+    try { afDados = await api('admin_afiliados'); } catch (e) { $('af-lista').innerHTML = '<tr><td colspan="8" class="vazio">Erro: ' + esc(e.message) + '</td></tr>'; return; }
+    if (document.activeElement !== $('af-p999')) $('af-p999').value = String(afDados.padrao_999).replace('.', ',');
+    if (document.activeElement !== $('af-p599')) $('af-p599').value = String(afDados.padrao_599).replace('.', ',');
+    var l = afDados.afiliados;
+    var devo = l.reduce(function (a, x) { return a + Math.max(0, x.saldo); }, 0);
+    $('af-total').textContent = l.length + ' afiliados · a pagar ' + brl(devo);
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#af-lista')) return;
+    $('af-lista').innerHTML = l.length ? l.map(function (a) {
+      var c = function (campo, padrao) { return '<input class="inp" data-af="' + a.id + '" data-campo="' + campo + '" inputmode="decimal" placeholder="' + String(padrao).replace('.', ',') + '" value="' + (a[campo] != null ? String(a[campo]).replace('.', ',') : '') + '" style="width:78px;min-height:36px;padding:0 8px">'; };
+      return '<tr' + (a.ativo ? '' : ' style="opacity:.5"') + '><td>' + esc(a.nome) + '<br><small>' + wa(a.whatsapp, a.nome) + '</small></td><td>' + esc(a.codigo) + '</td><td class="num">' + a.vendas + '</td><td>' + c('comissao_999', afDados.padrao_999) + '</td><td>' + c('comissao_599', afDados.padrao_599) + '</td>' +
+        '<td class="num" style="color:#C6F432;font-weight:700">' + brl(a.saldo) + '</td><td>' + (a.chave_pix ? '<span style="user-select:all">' + esc(a.chave_pix) + '</span>' : '<span style="color:#FF8CC4">sem chave</span>') + '</td>' +
+        '<td style="white-space:nowrap">' + (a.saldo > 0 ? '<button class="btn" type="button" data-pagar="' + a.id + '" data-valor="' + a.saldo + '" data-nome="' + esc(a.nome) + '">Marquei como pago</button> ' : '') +
+        '<button class="btn" type="button" data-ativo="' + a.id + '" data-v="' + (a.ativo ? '0' : '1') + '">' + (a.ativo ? 'Pausar' : 'Reativar') + '</button></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="vazio">Nenhum afiliado ainda. Mande o link de cadastro pros seus amigos.</td></tr>';
+  }
+  $('af-link-cad').href = location.origin + '/afiliado#cadastro';
+  $('af-link-cad').textContent = location.host + '/afiliado#cadastro';
+  $('af-salvar-padrao').addEventListener('click', async function () {
+    await api('admin_af_editar', { padrao_999: num($('af-p999').value), padrao_599: num($('af-p599').value) });
+    $('af-msg').textContent = 'Salvo! Vale pras próximas vendas.'; $('af-msg').hidden = false; setTimeout(function () { $('af-msg').hidden = true; }, 3000);
+    carregarAfiliados();
+  });
+  $('af-lista').addEventListener('change', async function (e) {
+    var i = e.target; if (!i.getAttribute || !i.getAttribute('data-campo')) return;
+    var corpo = { id: i.getAttribute('data-af') }; corpo[i.getAttribute('data-campo')] = num(i.value);
+    i.style.borderColor = '#C6F432'; await api('admin_af_editar', corpo); setTimeout(function () { i.style.borderColor = ''; }, 1200);
+  });
+  $('af-lista').addEventListener('click', async function (e) {
+    var b = e.target;
+    if (b.getAttribute && b.getAttribute('data-pagar')) {
+      if (!confirm('Confirma que você já mandou ' + brl(b.getAttribute('data-valor')) + ' no Pix pra ' + b.getAttribute('data-nome') + '?')) return;
+      b.disabled = true; await api('admin_af_pagar', { id: b.getAttribute('data-pagar'), valor: Number(b.getAttribute('data-valor')) }); carregarAfiliados();
+    }
+    if (b.getAttribute && b.getAttribute('data-ativo')) {
+      b.disabled = true; await api('admin_af_editar', { id: b.getAttribute('data-ativo'), ativo: b.getAttribute('data-v') === '1' }); carregarAfiliados();
+    }
+  });
 
   function sessoes(ev, tipos) {
     var s = new Set();
@@ -338,8 +394,9 @@ input.inp:focus{border-color:#C6F432}
       return '<div title="' + k + ': ' + porDia[k] + ' vendas"><small>' + (porDia[k] || '') + '</small><b style="height:' + (porDia[k] / mx * 90) + '%"></b><small>' + lbl + '</small></div>';
     }).join('');
     var pix = pagos.filter(function (p) { return p.metodo === 'pix'; }), car = pagos.filter(function (p) { return p.metodo === 'cartao'; });
-    $('pg-pix').textContent = pix.length + ' · ' + brl(pix.length * 5.99);
-    $('pg-cartao').textContent = car.length + ' · ' + brl(car.length * 5.99);
+    var soma = function (l) { return l.reduce(function (a, p) { return a + Number(p.valor || 0); }, 0); };
+    $('pg-pix').textContent = pix.length + ' · ' + brl(soma(pix));
+    $('pg-cartao').textContent = car.length + ' · ' + brl(soma(car));
 
     function topo(campo, el) {
       var c = {}; var vistos = new Set();

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do Afiliado · Figurinhas com Som</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0B10">
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/juniorloiola777/figurinhas-site@main/m/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --lima: #C6F432; --rosa: #FF4FA3; --fundo: #0B0B10; --card: #15151D; --borda: #262632; --txt: #F4F4F6; --sub: #A3A3B2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--fundo); color: var(--txt); font-family: Inter, system-ui, sans-serif; }
+  body { min-height: 100svh; background: radial-gradient(600px 400px at 10% -10%, rgba(198,244,50,.12), transparent 60%), radial-gradient(500px 400px at 100% 0%, rgba(255,79,163,.1), transparent 60%), var(--fundo); }
+  main { max-width: 520px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  .topo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .topo img { width: 44px; height: 44px; border-radius: 12px; }
+  .topo h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; margin: 0; }
+  .topo small { color: var(--sub); }
+  .card { background: var(--card); border: 1px solid var(--borda); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--sub); margin: 12px 0 6px; font-weight: 600; }
+  input { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid #2E2E3A; background: #0F0F15; color: var(--txt); padding: 0 14px; font: inherit; font-size: 16px; }
+  input:focus { outline: none; border-color: var(--lima); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid #2E2E3A; background: #1C1C26; color: var(--txt); font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.pri { background: var(--lima); color: #0B0B10; border: none; width: 100%; margin-top: 16px; font-size: 16px; }
+  .btn:active { transform: scale(.98); }
+  .troca { text-align: center; margin-top: 14px; color: var(--sub); font-size: 14px; }
+  .troca a { color: var(--lima); font-weight: 700; text-decoration: none; cursor: pointer; }
+  .msg { margin: 12px 0 0; font-size: 14px; color: #FF8CC4; }
+  .ok { color: var(--lima); }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 14px; }
+  .kpi span { display: block; color: var(--sub); font-size: 12.5px; font-weight: 600; }
+  .kpi b { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; margin-top: 4px; }
+  .kpi.destaque { grid-column: 1 / -1; background: linear-gradient(120deg, rgba(198,244,50,.16), rgba(198,244,50,.04)); border-color: rgba(198,244,50,.4); }
+  .kpi.destaque b { color: var(--lima); font-size: 34px; }
+  .kpi.destaque small { color: var(--sub); }
+  .link { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .link .url { flex: 1; min-width: 0; background: #0F0F15; border: 1px solid #2E2E3A; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link .preco { display: block; font-size: 12px; color: var(--sub); margin-bottom: 2px; }
+  .link .preco b { color: var(--lima); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 9px 4px; border-bottom: 1px solid #22222C; }
+  td.num { text-align: right; font-weight: 700; }
+  .vazio { color: var(--sub); font-size: 14px; padding: 8px 0; }
+  .sair { background: none; border: none; color: var(--sub); font: inherit; text-decoration: underline; cursor: pointer; display: block; margin: 18px auto 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <img src="https://cdn.jsdelivr.net/gh/juniorloiola777/figurinhas-site@main/m/logo.png" alt="">
+    <div><h1>Painel do Afiliado</h1><small>Figurinhas com Som</small></div>
+  </div>
+
+  <!-- entrar / cadastrar -->
+  <section id="tela-entrar" hidden>
+    <div class="card">
+      <h2 id="t-titulo">Entrar</h2>
+      <form id="f-entrar">
+        <div id="so-cadastro" hidden>
+          <label for="c-nome">Nome e sobrenome</label>
+          <input id="c-nome" autocomplete="name">
+        </div>
+        <label for="c-fone">Seu WhatsApp</label>
+        <input id="c-fone" inputmode="tel" autocomplete="tel" placeholder="(61) 99999-9999">
+        <label for="c-senha">Senha</label>
+        <input id="c-senha" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
+        <div id="so-cadastro2" hidden>
+          <label for="c-pix">Chave Pix pra receber (pode colocar depois)</label>
+          <input id="c-pix" placeholder="CPF, celular, e-mail ou chave aleatória">
+        </div>
+        <button class="btn pri" type="submit" id="b-entrar">Entrar</button>
+        <p class="msg" id="m-entrar" hidden></p>
+      </form>
+      <p class="troca" id="troca">Ainda não é afiliado? <a id="ir-cadastro">Criar minha conta</a></p>
+    </div>
+  </section>
+
+  <!-- painel -->
+  <section id="tela-painel" hidden>
+    <p style="margin:0 0 14px;font-size:15px">Oi, <b id="p-nome"></b>! 👋</p>
+    <div class="kpis">
+      <div class="kpi destaque"><span>Você recebe na sexta</span><b id="k-saldo">R$ 0,00</b><small>pago no Pix toda sexta-feira</small></div>
+      <div class="kpi"><span>Vendas</span><b id="k-vendas">0</b></div>
+      <div class="kpi"><span>Cliques no link</span><b id="k-cliques">0</b></div>
+      <div class="kpi"><span>Total ganho</span><b id="k-ganho">R$ 0</b></div>
+      <div class="kpi"><span>Já recebido</span><b id="k-pago">R$ 0</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Seus links pra divulgar</h2>
+      <div class="link"><div style="flex:1;min-width:0"><span class="preco">Pack a <b>R$ 9,99</b> · você ganha <b id="c999"></b> por venda</span><div class="url" id="l999"></div></div><button class="btn" data-copiar="l999">Copiar</button></div>
+      <div class="link"><div style="flex:1;min-width:0"><span class="preco">Pack a <b>R$ 5,99</b> · você ganha <b id="c599"></b> por venda</span><div class="url" id="l599"></div></div><button class="btn" data-copiar="l599">Copiar</button></div>
+      <p class="msg ok" id="m-copiado" hidden>Link copiado! Cola na bio, no status ou manda pros amigos.</p>
+    </div>
+
+    <div class="card">
+      <h2>Sua chave Pix</h2>
+      <input id="p-pix" placeholder="CPF, celular, e-mail ou chave aleatória">
+      <button class="btn pri" id="b-pix" type="button">Salvar chave Pix</button>
+      <p class="msg" id="m-pix" hidden></p>
+    </div>
+
+    <div class="card">
+      <h2>Últimas vendas</h2>
+      <table><tbody id="t-vendas"></tbody></table>
+    </div>
+
+    <div class="card">
+      <h2>Pagamentos recebidos</h2>
+      <table><tbody id="t-pags"></tbody></table>
+    </div>
+
+    <button class="sair" id="b-sair">Sair</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var API = 'https://qnksxpzrzeniwpawgkvc.supabase.co/functions/v1/api';
+  var SITE_599 = 'https://figurinhasvip.vercel.app', SITE_999 = 'https://figurinhasdesom.vercel.app';
+  var $ = function (id) { return document.getElementById(id); };
+  var token = '';
+  try { token = localStorage.getItem('fig_af_token') || ''; } catch (e) {}
+  var modoCadastro = false;
+
+  function brl(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+  function dt(s) { var d = new Date(s); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function api(acao, corpo) {
+    return fetch(API + '?acao=' + acao, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token ? 'Bearer ' + token : '' }, body: JSON.stringify(corpo || {}) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw Object.assign(new Error(j.erro || 'Erro'), { status: r.status }); return j; }); });
+  }
+  function msg(id, t, ok) { var m = $(id); m.hidden = !t; m.textContent = t || ''; m.className = 'msg' + (ok ? ' ok' : ''); }
+
+  function mostrarEntrar() {
+    $('tela-entrar').hidden = false; $('tela-painel').hidden = true;
+    $('t-titulo').textContent = modoCadastro ? 'Virar afiliado' : 'Entrar';
+    $('so-cadastro').hidden = $('so-cadastro2').hidden = !modoCadastro;
+    $('b-entrar').textContent = modoCadastro ? 'Criar minha conta' : 'Entrar';
+    $('c-senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
+    $('troca').innerHTML = modoCadastro ? 'Já tem conta? <a id="ir-cadastro">Entrar</a>' : 'Ainda não é afiliado? <a id="ir-cadastro">Criar minha conta</a>';
+    $('ir-cadastro').onclick = function () { modoCadastro = !modoCadastro; msg('m-entrar', ''); mostrarEntrar(); };
+  }
+
+  $('f-entrar').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('b-entrar'); b.disabled = true; msg('m-entrar', '');
+    var corpo = { whatsapp: $('c-fone').value, senha: $('c-senha').value };
+    if (modoCadastro) { corpo.nome = $('c-nome').value; corpo.chave_pix = $('c-pix').value; }
+    api(modoCadastro ? 'af_cadastrar' : 'af_entrar', corpo).then(function (j) {
+      token = j.token; try { localStorage.setItem('fig_af_token', token); } catch (e) {}
+      carregar();
+    }).catch(function (err) { msg('m-entrar', err.message); }).then(function () { b.disabled = false; });
+  });
+
+  function carregar() {
+    api('af_dados').then(function (d) {
+      $('tela-entrar').hidden = true; $('tela-painel').hidden = false;
+      $('p-nome').textContent = d.nome.split(' ')[0];
+      $('k-saldo').textContent = brl(d.saldo);
+      $('k-vendas').textContent = d.total_vendas;
+      $('k-cliques').textContent = d.cliques;
+      $('k-ganho').textContent = brl(d.ganho);
+      $('k-pago').textContent = brl(d.pago);
+      $('l999').textContent = SITE_999 + '/a/' + d.codigo;
+      $('l599').textContent = SITE_599 + '/a/' + d.codigo;
+      $('c999').textContent = brl(d.comissao_999);
+      $('c599').textContent = brl(d.comissao_599);
+      if (document.activeElement !== $('p-pix')) $('p-pix').value = d.chave_pix || '';
+      $('t-vendas').innerHTML = d.vendas.length ? d.vendas.map(function (v) {
+        return '<tr><td>' + dt(v.em) + '</td><td>Pack ' + brl(v.preco) + '</td><td class="num" style="color:#C6F432">+' + brl(v.comissao) + '</td></tr>';
+      }).join('') : '<tr><td class="vazio">Nenhuma venda ainda. Divulga seu link! 🚀</td></tr>';
+      $('t-pags').innerHTML = d.pagamentos.length ? d.pagamentos.map(function (p) {
+        return '<tr><td>' + dt(p.pago_em) + '</td><td>' + esc(p.obs || 'Pix') + '</td><td class="num">' + brl(p.valor) + '</td></tr>';
+      }).join('') : '<tr><td class="vazio">Você ainda não recebeu nenhum pagamento.</td></tr>';
+      if (!d.chave_pix) msg('m-pix', 'Cadastre sua chave Pix pra receber na sexta.');
+    }).catch(function (err) {
+      if (err.status === 401) { token = ''; try { localStorage.removeItem('fig_af_token'); } catch (e) {} }
+      mostrarEntrar();
+    });
+  }
+
+  $('b-pix').addEventListener('click', function () {
+    api('af_salvar', { chave_pix: $('p-pix').value }).then(function () { msg('m-pix', 'Chave Pix salva!', true); }).catch(function (e) { msg('m-pix', e.message); });
+  });
+  document.querySelectorAll('[data-copiar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = $(b.getAttribute('data-copiar')).textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {
+        var r = document.createRange(); r.selectNodeContents($(b.getAttribute('data-copiar'))); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy');
+      });
+      $('m-copiado').hidden = false; setTimeout(function () { $('m-copiado').hidden = true; }, 2500);
+    });
+  });
+  $('b-sair').addEventListener('click', function () { token = ''; try { localStorage.removeItem('fig_af_token'); } catch (e) {} modoCadastro = false; mostrarEntrar(); });
+
+  if (location.hash === '#cadastro') modoCadastro = true;
+  if (token) carregar(); else mostrarEntrar();
+  setInterval(function () { if (token && !document.hidden) carregar(); }, 60000);
+})();
+</script>
+</body>
+</html>

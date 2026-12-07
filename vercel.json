@@ -26,6 +26,11 @@
   ],
   "redirects": [
     {
+      "source": "/a/:codigo",
+      "destination": "/?ref=:codigo",
+      "permanent": false
+    },
+    {
       "source": "/bio",
       "destination": "/?utm_source=linktree",
       "permanent": false
@@ -39,6 +44,18 @@
       "source": "/ver",
       "destination": "/?utm_source=linktree#figurinhas",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "figurinhasdesom.vercel.app"
+        }
+      ],
+      "destination": "/index-999"
     }
   ]
 }
