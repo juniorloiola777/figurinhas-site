@@ -48,6 +48,11 @@
   td.num { text-align: right; font-weight: 700; }
   .vazio { color: var(--sub); font-size: 14px; padding: 8px 0; }
   .sair { background: none; border: none; color: var(--sub); font: inherit; text-decoration: underline; cursor: pointer; display: block; margin: 18px auto 0; }
+.ganha{background:linear-gradient(135deg,rgba(198,244,50,.16),rgba(127,211,255,.12));border:1px solid rgba(198,244,50,.45);border-radius:18px;padding:14px 16px;margin:0 0 12px}
+.ganha>span{font-size:13px;font-weight:700;color:#D9DAE2}
+.ganha .gl{display:flex;gap:10px;margin-top:6px}.ganha .gl div{flex:1}
+.ganha b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;color:#C6F432;line-height:1.1}
+.ganha small{color:#A3A3B2;font-size:12px}
 </style>
 </head>
 <body>
@@ -84,6 +89,10 @@
   <!-- painel -->
   <section id="tela-painel" hidden>
     <p style="margin:0 0 14px;font-size:15px">Oi, <b id="p-nome"></b>! 👋</p>
+    <div class="ganha">
+      <span>💰 Você ganha por venda</span>
+      <div class="gl"><div><b id="g999">R$ 0,00</b><small>no link de R$ 9,99</small></div><div><b id="g599">R$ 0,00</b><small>no link de R$ 5,99</small></div></div>
+    </div>
     <div class="kpis">
       <div class="kpi destaque"><span>Seu saldo a receber</span><b id="k-saldo">R$ 0,00</b><small>pago no Pix</small></div>
       <div class="kpi"><span>Vendas</span><b id="k-vendas">0</b></div>
@@ -172,6 +181,8 @@
       $('l599').textContent = SITE_599 + '/a/' + d.codigo;
       $('c999').textContent = brl(d.comissao_999);
       $('c599').textContent = brl(d.comissao_599);
+      $('g999').textContent = brl(d.comissao_999);
+      $('g599').textContent = brl(d.comissao_599);
       if (document.activeElement !== $('p-pix')) $('p-pix').value = d.chave_pix || '';
       $('t-vendas').innerHTML = d.vendas.length ? d.vendas.map(function (v) {
         return '<tr><td><b>' + esc(v.nome) + '</b><br><small style="color:#A3A3B2">' + dt(v.em) + ' · pagou ' + brl(v.preco) + '</small></td><td class="num" style="color:#C6F432">+' + brl(v.comissao) + '</td></tr>';

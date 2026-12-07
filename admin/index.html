@@ -117,6 +117,22 @@ input.inp:focus{border-color:#C6F432}
 .tg input{accent-color:#C6F432}
 .logs{max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;color:#C9C9D4;background:#0F0F15;border:1px solid #23232E;border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
 .logs div span{color:#6E6E7C;margin-right:8px}
+.afl{display:flex;flex-direction:column;gap:8px}
+.afl button.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#0F0F15;border:1px solid #23232E;border-radius:14px;padding:12px 14px;color:#F4F4F6;font:inherit;cursor:pointer;transition:border-color .2s,transform .15s}
+.afl button.it:hover{border-color:#C6F432}.afl button.it:active{transform:scale(.99)}
+.afl .av{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#C6F432,#7FD3FF);color:#0D0D12}
+.afl .nm{flex:1;min-width:0}.afl .nm b{display:block;font-size:15px}.afl .nm small{color:#9A9AA8;font-size:12.5px}
+.afl .vl{text-align:right}.afl .vl b{display:block;color:#C6F432;font-size:17px}.afl .vl small{color:#9A9AA8;font-size:11.5px}
+.afl .seta{color:#9A9AA8;font-size:20px}
+.det-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.det-top .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:linear-gradient(135deg,#C6F432,#7FD3FF);color:#0D0D12}
+.det-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.det-kp div{background:#0F0F15;border:1px solid #23232E;border-radius:12px;padding:12px}
+.det-kp span{display:block;color:#9A9AA8;font-size:12px;font-weight:600}.det-kp b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:24px;margin-top:2px}
+.det-kp small{color:#9A9AA8;font-size:11.5px}
+.det-h{font-size:15px;margin:18px 0 8px}
+.det-ln{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #1E1E28;font-size:14px}
+.det-ln small{display:block;color:#9A9AA8;font-size:12px}
 .af-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .af{background:#0F0F15;border:1px solid #23232E;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .af-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -224,7 +240,10 @@ input.inp:focus{border-color:#C6F432}
 <button class="btn" type="button" id="af-salvar-padrao">Salvar padrão</button>
 <span id="af-msg" class="ok" hidden></span>
 </div>
-<div id="af-lista" class="af-grade"><div class="vazio">Carregando…</div></div>
+<div id="af-lista" class="afl"><div class="vazio">Carregando…</div></div>
+</div>
+<div class="card" id="af-det" hidden></div>
+<div hidden>
 </div>
 
 </section>
@@ -402,19 +421,60 @@ input.inp:focus{border-color:#C6F432}
     var devo = l.reduce(function (a, x) { return a + Math.max(0, x.saldo); }, 0);
     $('af-total').textContent = l.length + ' afiliados · a pagar ' + brl(devo);
     $('bd-af').hidden = !(devo > 0); $('bd-af').textContent = brl(devo).replace('R$ ', 'R$');
-    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#af-lista')) return;
-    var v2 = function (n) { return Number(n).toFixed(2).replace('.', ','); };
-    $('af-lista').innerHTML = l.length ? l.map(function (a) {
-      var c = function (campo, padrao, rotulo) { return '<label>' + rotulo + '<input class="inp" data-af="' + a.id + '" data-campo="' + campo + '" inputmode="decimal" placeholder="' + v2(padrao) + ' (padrão)" value="' + (a[campo] != null ? v2(a[campo]) : '') + '"></label>'; };
-      return '<div class="af"' + (a.ativo ? '' : ' style="opacity:.5"') + '>' +
-        '<div class="af-top"><div><b>' + esc(a.nome) + '</b><small>' + wa(a.whatsapp, a.nome) + '</small></div><div class="af-pagar"><span>A PAGAR</span><strong>' + brl(a.saldo) + '</strong></div></div>' +
-        '<div class="af-meta"><div><span>Link:</span> /a/' + esc(a.codigo) + '</div><div><span>Vendas:</span> ' + a.vendas + '</div><div><span>Já pago:</span> ' + brl(a.pago) + '</div></div>' +
-        '<div class="af-meta"><div><span>Pix:</span> ' + (a.chave_pix ? '<b style="user-select:all;color:#F4F4F6">' + esc(a.chave_pix) + '</b>' : '<b style="color:#FF8CC4">sem chave</b>') + '</div></div>' +
-        '<div class="af-com">' + c('comissao_999', afDados.padrao_999, 'Ganha no de 9,99') + c('comissao_599', afDados.padrao_599, 'Ganha no de 5,99') + '</div>' +
-        '<div class="af-acoes">' + (a.saldo > 0 ? '<button class="btn pri" type="button" data-pagar="' + a.id + '" data-valor="' + a.saldo + '" data-nome="' + esc(a.nome) + '">Marquei como pago</button>' : '') +
-        '<button class="btn" type="button" data-ativo="' + a.id + '" data-v="' + (a.ativo ? '0' : '1') + '">' + (a.ativo ? 'Pausar' : 'Reativar') + '</button></div></div>';
+    $('af-lista').innerHTML = l.length ? l.slice().sort(function (x, y) { return y.saldo - x.saldo || y.vendas - x.vendas; }).map(function (a) {
+      return '<button type="button" class="it" data-det="' + a.id + '"' + (a.ativo ? '' : ' style="opacity:.5"') + '><span class="av">' + esc(a.nome.trim()[0] || '?').toUpperCase() + '</span>' +
+        '<span class="nm"><b>' + esc(a.nome) + (a.ativo ? '' : ' (pausado)') + '</b><small>' + a.vendas + (a.vendas === 1 ? ' venda' : ' vendas') + ' · /a/' + esc(a.codigo) + '</small></span>' +
+        '<span class="vl"><b>' + brl(a.saldo) + '</b><small>a pagar</small></span><span class="seta">›</span></button>';
     }).join('') : '<div class="vazio">Nenhum afiliado ainda. Mande o link de cadastro pros seus amigos.</div>';
+    if (afAberto) abrirAfiliado(afAberto, true);
   }
+
+  var afAberto = null;
+  function v2(n) { return Number(n).toFixed(2).replace('.', ','); }
+  async function abrirAfiliado(id, silencioso) {
+    afAberto = id;
+    var box = $('af-det');
+    if (!silencioso) { box.hidden = false; box.innerHTML = '<div class="vazio">Carregando…</div>'; $('af-card').hidden = true; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    var d; try { d = await api('admin_af_detalhe', { id: id }); } catch (e) { box.innerHTML = '<div class="vazio">Erro: ' + esc(e.message) + '</div>'; return; }
+    if (afAberto !== id) return;
+    if (silencioso && document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.closest('#af-det')) return;
+    var a = d.afiliado, f = d.funil, base = location.origin.replace('://figurinhasdesom.', '://figurinhasvip.');
+    var kp = function (t, v, sub) { return '<div><span>' + t + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
+    var p = function (x) { return pct(x, f.cliques) + ' dos cliques'; };
+    box.hidden = false; $('af-card').hidden = true;
+    box.innerHTML =
+      '<button class="btn" type="button" id="af-voltar">‹ Voltar pros afiliados</button>' +
+      '<div class="det-top" style="margin-top:14px"><span class="av">' + esc(a.nome.trim()[0] || '?').toUpperCase() + '</span><div style="flex:1;min-width:200px"><h2 style="margin:0;font-size:20px">' + esc(a.nome) + (a.ativo ? '' : ' <span class="tag">pausado</span>') + '</h2>' +
+        '<div style="color:#9A9AA8;font-size:13px;margin-top:3px">' + wa(a.whatsapp, a.nome) + ' · afiliado desde ' + new Date(a.criado_em).toLocaleDateString('pt-BR') + '</div></div>' +
+        '<div style="text-align:right"><div style="color:#9A9AA8;font-size:12px;font-weight:600">A PAGAR</div><div style="font-family:Bricolage Grotesque,sans-serif;font-weight:800;font-size:30px;color:#C6F432">' + brl(d.saldo) + '</div></div></div>' +
+      '<div class="det-ln"><div>Chave Pix<small>copie e pague pelo app do banco</small></div><b style="user-select:all;text-align:right">' + (a.chave_pix ? esc(a.chave_pix) : '<span style="color:#FF8CC4">sem chave cadastrada</span>') + '</b></div>' +
+      '<div class="det-ln"><div>Link R$ 9,99</div><span style="user-select:all;font-size:13px">' + esc('figurinhasdesom.vercel.app/a/' + a.codigo) + '</span></div>' +
+      '<div class="det-ln"><div>Link R$ 5,99</div><span style="user-select:all;font-size:13px">' + esc('figurinhasvip.vercel.app/a/' + a.codigo) + '</span></div>' +
+      '<h3 class="det-h">Funil do link dele</h3><div class="det-kp">' +
+        kp('Cliques no link', f.cliques, 'pessoas diferentes') + kp('Viram as figurinhas', f.viu_figurinhas, p(f.viu_figurinhas)) + kp('Ouviram uma figurinha', f.ouviu, p(f.ouviu)) +
+        kp('Abriram o checkout', f.abriu_checkout, p(f.abriu_checkout)) + kp('Preencheram os dados', f.preencheu, p(f.preencheu)) + kp('Geraram o Pix', f.gerou_pix, p(f.gerou_pix)) +
+        kp('Compraram', f.pagou, 'conversão ' + pct(f.pagou, f.cliques)) + '</div>' +
+      '<h3 class="det-h">Por site</h3><div class="det-kp">' +
+        kp('Site R$ 9,99', d.vendas_por_site['999'] + ' vendas', d.cliques_por_site['999'] + ' cliques') + kp('Site R$ 5,99', d.vendas_por_site['599'] + ' vendas', d.cliques_por_site['599'] + ' cliques') + '</div>' +
+      '<h3 class="det-h">Dinheiro</h3><div class="det-kp">' +
+        kp('Ele vendeu', brl(d.faturado), f.pagou + ' vendas') + kp('Comissão dele', brl(d.ganho)) + kp('Seu lucro com ele', brl(d.faturado - d.ganho)) + kp('Já pago pra ele', brl(d.pago)) + kp('A pagar', brl(d.saldo)) + '</div>' +
+      '<h3 class="det-h">Quanto ele ganha por venda</h3><div class="af-com" style="max-width:420px">' +
+        '<label>No site de R$ 9,99<input class="inp" data-af="' + a.id + '" data-campo="comissao_999" inputmode="decimal" placeholder="' + v2(afDados.padrao_999) + ' (padrão)" value="' + (a.comissao_999 != null ? v2(a.comissao_999) : '') + '"></label>' +
+        '<label>No site de R$ 5,99<input class="inp" data-af="' + a.id + '" data-campo="comissao_599" inputmode="decimal" placeholder="' + v2(afDados.padrao_599) + ' (padrão)" value="' + (a.comissao_599 != null ? v2(a.comissao_599) : '') + '"></label></div>' +
+      '<div class="af-acoes" style="margin-top:14px;max-width:420px">' + (d.saldo > 0 ? '<button class="btn pri" type="button" data-pagar="' + a.id + '" data-valor="' + d.saldo + '" data-nome="' + esc(a.nome) + '">Marquei como pago (' + brl(d.saldo) + ')</button>' : '') +
+        '<button class="btn" type="button" data-ativo="' + a.id + '" data-v="' + (a.ativo ? '0' : '1') + '">' + (a.ativo ? 'Pausar afiliado' : 'Reativar afiliado') + '</button></div>' +
+      '<h3 class="det-h">Vendas pagas (' + d.vendas.length + ')</h3>' + (d.vendas.length ? d.vendas.map(function (v) {
+        return '<div class="det-ln"><div>' + esc(v.nome) + '<small>' + dt(v.em) + ' · site ' + (v.loja === '999' ? 'R$ 9,99' : 'R$ 5,99') + '</small></div><div style="text-align:right">' + brl(v.valor) + '<small>comissão ' + brl(v.comissao) + '</small></div></div>';
+      }).join('') : '<div class="vazio">Nenhuma venda ainda</div>') +
+      '<h3 class="det-h">Preencheram e não pagaram (' + d.nao_pagaram.length + ')</h3>' + (d.nao_pagaram.length ? d.nao_pagaram.map(function (v) {
+        return '<div class="det-ln"><div>' + esc(v.nome) + '<small>' + dt(v.em) + '</small></div><div style="color:#9A9AA8">' + esc(v.status) + '</div></div>';
+      }).join('') : '<div class="vazio">Ninguém</div>') +
+      '<h3 class="det-h">Pagamentos feitos pra ele</h3>' + (d.pagamentos.length ? d.pagamentos.map(function (pg) {
+        return '<div class="det-ln"><div>' + dt(pg.pago_em) + '<small>' + esc(pg.obs || 'Pix') + '</small></div><b>' + brl(pg.valor) + '</b></div>';
+      }).join('') : '<div class="vazio">Nenhum pagamento ainda</div>');
+    $('af-voltar').onclick = function () { afAberto = null; box.hidden = true; $('af-card').hidden = false; };
+  }
+  $('af-lista').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-det]'); if (b) abrirAfiliado(b.getAttribute('data-det')); });
   $('af-link-cad').href = location.origin + '/afiliado#cadastro';
   $('af-link-cad').textContent = location.host + '/afiliado#cadastro';
   $('af-salvar-padrao').addEventListener('click', async function () {
@@ -422,12 +482,12 @@ input.inp:focus{border-color:#C6F432}
     $('af-msg').textContent = 'Salvo! Vale pras próximas vendas.'; $('af-msg').hidden = false; setTimeout(function () { $('af-msg').hidden = true; }, 3000);
     carregarAfiliados();
   });
-  $('af-lista').addEventListener('change', async function (e) {
+  document.addEventListener('change', async function (e) {
     var i = e.target; if (!i.getAttribute || !i.getAttribute('data-campo')) return;
     var corpo = { id: i.getAttribute('data-af') }; corpo[i.getAttribute('data-campo')] = num(i.value);
     i.style.borderColor = '#C6F432'; await api('admin_af_editar', corpo); setTimeout(function () { i.style.borderColor = ''; }, 1200);
   });
-  $('af-lista').addEventListener('click', async function (e) {
+  document.addEventListener('click', async function (e) {
     var b = e.target;
     if (b.getAttribute && b.getAttribute('data-pagar')) {
       if (!confirm('Confirma que você já mandou ' + brl(b.getAttribute('data-valor')) + ' no Pix pra ' + b.getAttribute('data-nome') + '?')) return;
