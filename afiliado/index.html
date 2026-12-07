@@ -85,7 +85,7 @@
   <section id="tela-painel" hidden>
     <p style="margin:0 0 14px;font-size:15px">Oi, <b id="p-nome"></b>! 👋</p>
     <div class="kpis">
-      <div class="kpi destaque"><span>Você recebe na sexta</span><b id="k-saldo">R$ 0,00</b><small>pago no Pix toda sexta-feira</small></div>
+      <div class="kpi destaque"><span>Seu saldo a receber</span><b id="k-saldo">R$ 0,00</b><small>pago no Pix</small></div>
       <div class="kpi"><span>Vendas</span><b id="k-vendas">0</b></div>
       <div class="kpi"><span>Cliques no link</span><b id="k-cliques">0</b></div>
       <div class="kpi"><span>Total ganho</span><b id="k-ganho">R$ 0</b></div>
@@ -179,7 +179,7 @@
       $('t-pags').innerHTML = d.pagamentos.length ? d.pagamentos.map(function (p) {
         return '<tr><td>' + dt(p.pago_em) + '</td><td>' + esc(p.obs || 'Pix') + '</td><td class="num">' + brl(p.valor) + '</td></tr>';
       }).join('') : '<tr><td class="vazio">Você ainda não recebeu nenhum pagamento.</td></tr>';
-      if (!d.chave_pix) msg('m-pix', 'Cadastre sua chave Pix pra receber na sexta.');
+      if (!d.chave_pix) msg('m-pix', 'Cadastre sua chave Pix pra receber.');
     }).catch(function (err) {
       if (err.status === 401) { token = ''; try { localStorage.removeItem('fig_af_token'); } catch (e) {} }
       mostrarEntrar();
