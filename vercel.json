@@ -56,6 +56,10 @@
         }
       ],
       "destination": "/index-999"
+    },
+    {
+      "source": "/",
+      "destination": "/loja-599"
     }
   ]
 }
