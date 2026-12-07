@@ -697,38 +697,5 @@ Pagamento seguro via Mercado Pago
 })();
 
 </script>
-<!-- PROVA SOCIAL: compras reais recentes -->
-<div id="prova" aria-live="polite" style="position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-140%);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;opacity:0;pointer-events:none;max-width:calc(100% - 20px);">
-  <div style="display:flex;align-items:center;gap:10px;background:rgba(18,18,26,.92);border:1px solid rgba(198,244,50,.35);border-radius:999px;padding:8px 14px 8px 8px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 20px rgba(198,244,50,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:inherit;white-space:nowrap;">
-    <span style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#C6F432;display:grid;place-items:center;font-size:15px">🔊</span>
-    <span style="font-size:13px;line-height:1.25;color:#F4F4F6;overflow:hidden;text-overflow:ellipsis"><b id="prova-quem"></b> comprou o pack<br><span id="prova-quando" style="color:#A3A3B2;font-size:11.5px"></span></span>
-  </div>
-</div>
-<script>
-(function () {
-  var el = document.getElementById('prova'); if (!el) return;
-  function quando(iso) {
-    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (m < 10) return 'agora há pouco';
-    if (m < 60) return 'há ' + m + ' min';
-    var h = Math.round(m / 60); if (h < 24) return 'há ' + h + (h === 1 ? ' hora' : ' horas');
-    var d = Math.round(h / 24); return d === 1 ? 'ontem' : 'há ' + d + ' dias';
-  }
-  fetch('https://qnksxpzrzeniwpawgkvc.supabase.co/functions/v1/api?acao=prova').then(function (r) { return r.json(); }).then(function (j) {
-    var lista = (j && j.compras || []).filter(function (c) { return Date.now() - new Date(c.em).getTime() < 14 * 864e5; });
-    if (!lista.length) return;
-    var i = 0;
-    function mostrar() {
-      var c = lista[i % lista.length]; i++;
-      document.getElementById('prova-quem').textContent = c.nome + ' · ' + c.fone;
-      document.getElementById('prova-quando').textContent = quando(c.em) + ' ✓';
-      el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)';
-      setTimeout(function () { el.style.opacity = '0'; el.style.transform = 'translate(-50%,-140%)'; }, 4200);
-      setTimeout(mostrar, 4200 + 5000 + Math.random() * 4000);
-    }
-    setTimeout(mostrar, 3500);
-  }).catch(function () {});
-})();
-</script>
 </body>
 </html>
