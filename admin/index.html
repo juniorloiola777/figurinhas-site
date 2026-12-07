@@ -27,6 +27,40 @@ h1,h2{font-family:'Bricolage Grotesque',sans-serif;margin:0}
 .btn.pri{background:#C6F432;color:#0D0D12;border-color:#C6F432}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;background:#17171F;border:1px solid #2A2A36}
 .pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.abas{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px;margin:0 -4px;background:rgba(13,13,18,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #23232E;border-radius:16px}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:0;background:transparent;color:#9A9AA8;font:inherit;font-weight:700;font-size:14px;padding:10px 14px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.abas button.on{background:#C6F432;color:#0D0D12}
+.abas button .bd{background:#FF4FA3;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.aba{display:flex;flex-direction:column;gap:20px}.aba[hidden]{display:none}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.res .card{position:relative;overflow:hidden}
+.res .card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;opacity:.12}
+.res .eu::after{background:#C6F432}.res .af::after{background:#7FD3FF}.res .tot::after{background:#FF4FA3}
+.res .tot{border-color:rgba(198,244,50,.45);background:linear-gradient(135deg,rgba(198,244,50,.12),#15151C 60%)}
+.res .l{color:#9A9AA8;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.res .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.res .tot .n{color:#C6F432}
+.res .s{color:#9A9AA8;font-size:12.5px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rd-cab,.rdl{display:grid;grid-template-columns:1.1fr 1fr 1.2fr 1fr 1fr;gap:10px;align-items:center}
+.rd-cab{color:#9A9AA8;font-size:12px;font-weight:600;padding:0 10px 8px;border-bottom:1px solid #23232E}
+.rdl{padding:11px 10px;border-bottom:1px solid #1E1E28;font-size:14px;font-variant-numeric:tabular-nums}
+.rdl.hoje{background:rgba(198,244,50,.05);border-radius:10px}
+.rdl .lb{display:none}
+.rdl .lucro{color:#C6F432;font-weight:800}
+.rdl .dia .lucro{display:none}
+@media (max-width:700px){
+.rd-cab{display:none}
+.rdl{grid-template-columns:1fr 1fr;gap:8px 12px;border:1px solid #23232E;border-radius:14px;margin-bottom:10px;padding:12px}
+.rdl .dia{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}
+.rdl .dia .lucro{display:inline}
+.rdl .lb{display:block;color:#9A9AA8;font-size:11px;font-weight:600;margin-bottom:2px}
+.rdl .tot{display:none}
+}
+.rdl .sub{display:block;color:#9A9AA8;font-size:11.5px;font-weight:500}
+.org{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.org.eu{background:rgba(198,244,50,.12);color:#C6F432}.org.af{background:rgba(127,211,255,.12);color:#7FD3FF}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .card{background:#15151C;border:1px solid #23232E;border-radius:16px;padding:16px}
 .kpi .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
@@ -127,7 +161,27 @@ input.inp:focus{border-color:#C6F432}
 </div>
 </div>
 
-<div id="aviso-mp" class="card" hidden style="border-color:#FFC850;color:#FFC850">⚠️ O Mercado Pago ainda não está configurado. Vá até <b>Configurações</b> no fim da página e cole suas credenciais de produção.</div>
+<nav class="abas" id="abas">
+<button type="button" data-aba="geral" class="on">📊 Visão geral</button>
+<button type="button" data-aba="vendas">💰 Vendas</button>
+<button type="button" data-aba="afiliados">🤝 Afiliados <span class="bd" id="bd-af" hidden></span></button>
+<button type="button" data-aba="trafego">📈 Tráfego</button>
+<button type="button" data-aba="robo">🤖 Robô <span class="bd" id="bd-robo" hidden>!</span></button>
+<button type="button" data-aba="config">⚙️ Configurações</button>
+</nav>
+
+<section class="aba" data-aba="geral">
+<div class="res">
+<div class="card eu"><div class="l"><span class="dot" style="background:#C6F432"></span>Minhas vendas</div><div class="n" id="r-eu">R$ 0,00</div><div class="s" id="r-eu-s">0 vendas</div></div>
+<div class="card af"><div class="l"><span class="dot" style="background:#7FD3FF"></span>Lucro com afiliados</div><div class="n" id="r-af">R$ 0,00</div><div class="s" id="r-af-s">0 vendas</div></div>
+<div class="card tot"><div class="l"><span class="dot" style="background:#FF4FA3"></span>Meu lucro total</div><div class="n" id="r-tot">R$ 0,00</div><div class="s" id="r-tot-s">0 vendas no período</div></div>
+</div>
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Resultado por dia</h2><span style="color:#9A9AA8;font-size:12px">Lucro = valor da venda − comissão do afiliado (antes da taxa do Mercado Pago)</span></div>
+<div class="rd-cab"><span>Dia</span><span>Minhas vendas</span><span>+ Afiliados</span><span>Comissões</span><span>Meu lucro</span></div>
+<div id="r-dias"></div>
+</div>
+<div id="aviso-mp" class="card" hidden style="border-color:#FFC850;color:#FFC850">⚠️ O Mercado Pago ainda não está configurado. Vá na aba <b>Configurações</b> e cole suas credenciais de produção.</div>
 
 <div class="grid">
 <div class="card kpi"><div class="l">Visitas</div><div class="n" id="k-vis">0</div><div class="s" id="k-vis-s"></div></div>
@@ -138,6 +192,57 @@ input.inp:focus{border-color:#C6F432}
 <div class="card kpi"><div class="l">Entraram no grupo</div><div class="n" id="k-grupo">0</div><div class="s" id="k-grupo-s"></div></div>
 </div>
 
+<div class="dois">
+<div class="card"><div class="ttl"><h2 style="font-size:17px">Funil de vendas</h2></div><div class="fun" id="funil"></div></div>
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Vendas por dia</h2></div>
+<div class="dias" id="dias"></div>
+<div class="grid" style="margin-top:14px">
+<div><div class="l" style="color:#9A9AA8;font-size:12px;font-weight:600">PIX</div><div id="pg-pix" style="font-weight:700;font-size:18px">0</div></div>
+<div><div class="l" style="color:#9A9AA8;font-size:12px;font-weight:600">CARTÃO</div><div id="pg-cartao" style="font-weight:700;font-size:18px">0</div></div>
+</div>
+</div>
+</div>
+
+</section>
+
+<section class="aba" data-aba="trafego" hidden>
+<div class="dois">
+<div class="card"><div class="ttl"><h2 style="font-size:17px">De onde vêm as visitas</h2></div><div class="lista" id="origens"></div></div>
+<div class="card"><div class="ttl"><h2 style="font-size:17px">Aparelho</h2></div><div class="lista" id="aparelhos"></div></div>
+</div>
+
+</section>
+
+<section class="aba" data-aba="afiliados" hidden>
+<div class="card" id="af-card">
+<div class="ttl"><h2 style="font-size:17px">Afiliados</h2><span id="af-total" style="color:#9A9AA8"></span></div>
+<p class="hint" style="margin:0 0 12px;font-size:13px">Cadastro dos amigos: <a id="af-link-cad" target="_blank" rel="noopener" style="color:#C6F432">figurinhasvip.vercel.app/afiliado#cadastro</a>. Eles colocam a chave Pix lá. Quando pagar o valor "A pagar" no Pix, clique em <b>Marquei como pago</b>.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+<div><label for="af-p999" style="font-size:12px">Padrão no site de R$ 9,99</label><input class="inp" id="af-p999" inputmode="decimal" style="width:120px;min-height:40px"></div>
+<div><label for="af-p599" style="font-size:12px">Padrão no site de R$ 5,99</label><input class="inp" id="af-p599" inputmode="decimal" style="width:120px;min-height:40px"></div>
+<button class="btn" type="button" id="af-salvar-padrao">Salvar padrão</button>
+<span id="af-msg" class="ok" hidden></span>
+</div>
+<div id="af-lista" class="af-grade"><div class="vazio">Carregando…</div></div>
+</div>
+
+</section>
+
+<section class="aba" data-aba="vendas" hidden>
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Vendas</h2><span id="v-qtd" style="color:#9A9AA8"></span></div>
+<div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>Origem</th><th>WhatsApp</th><th>E-mail</th><th>Pagamento</th><th>Valor</th><th>Meu lucro</th><th>Status</th><th>No grupo</th></tr></thead><tbody id="vendas"></tbody></table></div>
+</div>
+
+<div class="card">
+<div class="ttl"><h2 style="font-size:17px">Checkouts abandonados</h2><span style="color:#9A9AA8;font-size:12px">Preencheram os dados e não pagaram. Chame no WhatsApp!</span></div>
+<div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Parou em</th></tr></thead><tbody id="abandonos"></tbody></table></div>
+</div>
+
+</section>
+
+<section class="aba" data-aba="robo" hidden>
 <div class="card" id="robo-card">
 <div class="ttl"><h2 style="font-size:17px">Robô do WhatsApp</h2><span id="rb-visto" style="color:#9A9AA8;font-size:12px"></span></div>
 <div id="rb-off" class="hint" style="margin:0 0 12px;font-size:13px" hidden>O robô está desligado. No seu PC, dê dois cliques em <b>iniciar.bat</b>, dentro da pasta <b>robo-figurinhas</b>. Em alguns segundos ele aparece aqui.</div>
@@ -169,45 +274,9 @@ input.inp:focus{border-color:#C6F432}
 <div class="logs" id="rb-log"><div class="vazio">Sem atividade ainda</div></div>
 </div>
 
-<div class="dois">
-<div class="card"><div class="ttl"><h2 style="font-size:17px">Funil de vendas</h2></div><div class="fun" id="funil"></div></div>
-<div class="card">
-<div class="ttl"><h2 style="font-size:17px">Vendas por dia</h2></div>
-<div class="dias" id="dias"></div>
-<div class="grid" style="margin-top:14px">
-<div><div class="l" style="color:#9A9AA8;font-size:12px;font-weight:600">PIX</div><div id="pg-pix" style="font-weight:700;font-size:18px">0</div></div>
-<div><div class="l" style="color:#9A9AA8;font-size:12px;font-weight:600">CARTÃO</div><div id="pg-cartao" style="font-weight:700;font-size:18px">0</div></div>
-</div>
-</div>
-</div>
+</section>
 
-<div class="dois">
-<div class="card"><div class="ttl"><h2 style="font-size:17px">De onde vêm as visitas</h2></div><div class="lista" id="origens"></div></div>
-<div class="card"><div class="ttl"><h2 style="font-size:17px">Aparelho</h2></div><div class="lista" id="aparelhos"></div></div>
-</div>
-
-<div class="card" id="af-card">
-<div class="ttl"><h2 style="font-size:17px">Afiliados</h2><span id="af-total" style="color:#9A9AA8"></span></div>
-<p class="hint" style="margin:0 0 12px;font-size:13px">Cadastro dos amigos: <a id="af-link-cad" target="_blank" rel="noopener" style="color:#C6F432">figurinhasvip.vercel.app/afiliado#cadastro</a>. Eles colocam a chave Pix lá. Quando pagar o valor "A pagar" no Pix, clique em <b>Marquei como pago</b>.</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
-<div><label for="af-p999" style="font-size:12px">Padrão no site de R$ 9,99</label><input class="inp" id="af-p999" inputmode="decimal" style="width:120px;min-height:40px"></div>
-<div><label for="af-p599" style="font-size:12px">Padrão no site de R$ 5,99</label><input class="inp" id="af-p599" inputmode="decimal" style="width:120px;min-height:40px"></div>
-<button class="btn" type="button" id="af-salvar-padrao">Salvar padrão</button>
-<span id="af-msg" class="ok" hidden></span>
-</div>
-<div id="af-lista" class="af-grade"><div class="vazio">Carregando…</div></div>
-</div>
-
-<div class="card">
-<div class="ttl"><h2 style="font-size:17px">Vendas</h2><span id="v-qtd" style="color:#9A9AA8"></span></div>
-<div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Pagamento</th><th>Valor</th><th>Status</th><th>No grupo</th></tr></thead><tbody id="vendas"></tbody></table></div>
-</div>
-
-<div class="card">
-<div class="ttl"><h2 style="font-size:17px">Checkouts abandonados</h2><span style="color:#9A9AA8;font-size:12px">Preencheram os dados e não pagaram. Chame no WhatsApp!</span></div>
-<div class="tw"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Parou em</th></tr></thead><tbody id="abandonos"></tbody></table></div>
-</div>
-
+<section class="aba" data-aba="config" hidden>
 <div class="card">
 <div class="ttl"><h2 style="font-size:17px">Configurações</h2></div>
 <form id="f-cfg" class="cfg">
@@ -218,6 +287,7 @@ input.inp:focus{border-color:#C6F432}
 <div style="display:flex;align-items:flex-end;gap:10px"><button class="btn pri" type="submit">Salvar configurações</button><p id="c-msg" class="ok" hidden>Salvo!</p></div>
 </form>
 </div>
+</section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -311,8 +381,8 @@ input.inp:focus{border-color:#C6F432}
   async function carregar() {
     try {
       dados = await api('admin_dados', intervalo());
+      await carregarAfiliados();
       desenhar();
-      carregarAfiliados();
       $('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } catch (e) {
       if (e.message === 'sem-acesso') { await sb.auth.signOut(); mostrarLogin('Esse e-mail não tem acesso ao painel.'); }
@@ -331,6 +401,7 @@ input.inp:focus{border-color:#C6F432}
     var l = afDados.afiliados;
     var devo = l.reduce(function (a, x) { return a + Math.max(0, x.saldo); }, 0);
     $('af-total').textContent = l.length + ' afiliados · a pagar ' + brl(devo);
+    $('bd-af').hidden = !(devo > 0); $('bd-af').textContent = brl(devo).replace('R$ ', 'R$');
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#af-lista')) return;
     var v2 = function (n) { return Number(n).toFixed(2).replace('.', ','); };
     $('af-lista').innerHTML = l.length ? l.map(function (a) {
@@ -367,6 +438,57 @@ input.inp:focus{border-color:#C6F432}
     }
   });
 
+
+  // ---------- resultado: minhas vendas x afiliados ----------
+  function nomeAfiliado(id) {
+    var a = afDados && afDados.afiliados ? afDados.afiliados.filter(function (x) { return x.id === id; })[0] : null;
+    return a ? a.nome.split(' ')[0] : 'Afiliado';
+  }
+  function chaveDia(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function desenharResultado(pagos) {
+    var tot = { eu: 0, euN: 0, af: 0, afN: 0, afBruto: 0, com: 0 };
+    var dias = {};
+    pagos.forEach(function (p) {
+      var v = Number(p.valor || 0), c = Number(p.comissao || 0);
+      var k = chaveDia(new Date(p.pago_em || p.criado_em));
+      var d = dias[k] || (dias[k] = { eu: 0, euN: 0, afN: 0, afBruto: 0, com: 0 });
+      if (p.afiliado_id) { d.afN++; d.afBruto += v; d.com += c; tot.afN++; tot.afBruto += v; tot.com += c; }
+      else { d.eu += v; d.euN++; tot.eu += v; tot.euN++; }
+    });
+    var lucroAf = tot.afBruto - tot.com;
+    $('r-eu').textContent = brl(tot.eu);
+    $('r-eu-s').textContent = tot.euN + (tot.euN === 1 ? ' venda' : ' vendas') + ' pelo seu link';
+    $('r-af').textContent = brl(lucroAf);
+    $('r-af-s').textContent = tot.afN + (tot.afN === 1 ? ' venda' : ' vendas') + ' · ' + brl(tot.afBruto) + ' vendidos · ' + brl(tot.com) + ' de comissão';
+    $('r-tot').textContent = brl(tot.eu + lucroAf);
+    $('r-tot-s').textContent = (tot.euN + tot.afN) + ' vendas no período · faturamento ' + brl(tot.eu + tot.afBruto);
+    var n = periodo === 'hoje' ? 1 : periodo === 'tudo' ? Math.max(1, Math.ceil((Date.now() - Math.min.apply(null, pagos.map(function (p) { return new Date(p.pago_em || p.criado_em).getTime(); }).concat([Date.now()]))) / 864e5) + 1) : Number(periodo);
+    var linhas = [], hoje = chaveDia(new Date());
+    for (var i = 0; i < Math.min(n, 120); i++) {
+      var dd = new Date(Date.now() - i * 864e5), k = chaveDia(dd), d = dias[k] || { eu: 0, euN: 0, afN: 0, afBruto: 0, com: 0 };
+      var rot = i === 0 ? 'Hoje' : i === 1 ? 'Ontem' : dd.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+      var luc = d.eu + d.afBruto - d.com;
+      linhas.push('<div class="rdl' + (k === hoje ? ' hoje' : '') + '">' +
+        '<div class="dia"><b>' + rot + '</b><span class="lucro" style="font-size:16px">' + brl(luc) + '</span></div>' +
+        '<div><span class="lb">Minhas vendas</span>' + brl(d.eu) + '<span class="sub">' + d.euN + (d.euN === 1 ? ' venda' : ' vendas') + '</span></div>' +
+        '<div style="color:#7FD3FF"><span class="lb">+ Afiliados (meu lucro)</span>+ ' + brl(d.afBruto - d.com) + '<span class="sub">' + d.afN + (d.afN === 1 ? ' venda' : ' vendas') + ' · ' + brl(d.afBruto) + '</span></div>' +
+        '<div style="color:#FF8CC4"><span class="lb">Comissões</span>' + (d.com ? '− ' + brl(d.com) : brl(0)) + '</div>' +
+        '<div class="lucro tot">' + brl(luc) + '<span class="sub">' + (d.euN + d.afN) + ' no total</span></div></div>');
+    }
+    $('r-dias').innerHTML = linhas.join('');
+  }
+
+  // ---------- abas ----------
+  function abrirAba(nome) {
+    document.querySelectorAll('.aba').forEach(function (a) { a.hidden = a.getAttribute('data-aba') !== nome; });
+    document.querySelectorAll('#abas button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-aba') === nome); });
+    try { localStorage.setItem('fig_aba', nome); } catch (e) {}
+  }
+  document.querySelectorAll('#abas button').forEach(function (b) {
+    b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  try { var abaSalva = localStorage.getItem('fig_aba'); if (abaSalva && document.querySelector('.aba[data-aba="' + abaSalva + '"]')) abrirAba(abaSalva); } catch (e) {}
+
   function sessoes(ev, tipos) {
     var s = new Set();
     ev.forEach(function (e) { if (tipos.indexOf(e.tipo) >= 0) s.add(e.sessao); });
@@ -389,6 +511,7 @@ input.inp:focus{border-color:#C6F432}
     $('k-fat').textContent = brl(fat); $('k-fat-s').textContent = pagos.length ? 'ticket ' + brl(fat / pagos.length) : 'bruto, antes das taxas';
     $('k-sair').textContent = saiu; $('k-sair-s').textContent = pct(saiu, vis.size) + ' não abriram o checkout';
     $('k-grupo').textContent = noGrupo; $('k-grupo-s').textContent = 'de ' + pagos.length + ' compradores';
+    desenharResultado(pagos);
 
     var etapas = [['Visitaram', vis.size], ['Viram as figurinhas', viu.size], ['Abriram o checkout', ab.size], ['Preencheram dados', pre.size], ['Escolheram pagamento', esc_.size], ['Geraram Pix / tentaram cartão', ten.size], ['Pagaram', pagos.length]];
     var max = Math.max(1, vis.size);
@@ -423,8 +546,10 @@ input.inp:focus{border-color:#C6F432}
     $('vendas').innerHTML = vendas.length ? vendas.map(function (p) {
       var met = p.metodo === 'pix' ? 'Pix' : p.metodo === 'cartao' ? 'Cartão' + (p.bandeira ? ' (' + esc(p.bandeira) + ')' : '') : '-';
       var g = p.status !== 'aprovado' ? '-' : p.entrou_grupo ? '✅ Sim' : 'Ainda não <button class="btn" style="min-height:30px;padding:0 8px;font-size:12px" data-entrou="' + p.id + '">Marcar</button>';
-      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + g + '</td></tr>';
-    }).join('') : '<tr><td colspan="8" class="vazio">Nenhuma venda no período ainda</td></tr>';
+      var org = p.afiliado_id ? '<span class="org af">🤝 ' + esc(nomeAfiliado(p.afiliado_id)) + '</span>' : '<span class="org eu">Eu</span>';
+      var luc = p.status === 'aprovado' ? brl(Number(p.valor || 0) - Number(p.comissao || 0)) : '-';
+      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + org + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + '</td><td class="num" style="color:#C6F432;font-weight:700">' + luc + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + g + '</td></tr>';
+    }).join('') : '<tr><td colspan="10" class="vazio">Nenhuma venda no período ainda</td></tr>';
 
     var limite = Date.now() - 10 * 60 * 1000;
     var abandonos = ped.filter(function (p) { return p.status !== 'aprovado' && new Date(p.criado_em).getTime() < limite; });
@@ -466,7 +591,7 @@ input.inp:focus{border-color:#C6F432}
     var r = dados.robo || {}, info = r.info || {}, cf = dados.config || {};
     var online = r.visto_em && (Date.now() - new Date(r.visto_em).getTime() < 60 * 1000);
     rbQrPendente = false;
-    $('rb-off').hidden = !!online;
+    $('rb-off').hidden = !!online; $('bd-robo').hidden = !!online;
     $('rb-visto').textContent = r.visto_em ? 'Último sinal: ' + dt(r.visto_em) : '';
     var ct = info.contas || {};
     cardConta($('rb-principal'), 'WhatsApp PRINCIPAL', 'Só lê os grupos e salva as figurinhas. Nunca envia nada.', ct.principal, online, 'trocar_principal');
