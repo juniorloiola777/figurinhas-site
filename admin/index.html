@@ -233,6 +233,23 @@ input.inp:focus{border-color:#C6F432}
 <section class="aba" data-aba="afiliados" hidden>
 <div class="card" id="af-card">
 <div class="ttl"><h2 style="font-size:17px">Afiliados</h2><span id="af-total" style="color:#9A9AA8"></span></div>
+<button class="btn pri" type="button" id="af-novo-btn" style="width:100%;margin:0 0 12px">＋ Criar afiliado</button>
+<div id="af-novo" hidden style="background:#0F0F15;border:1px solid #2E2E3A;border-radius:14px;padding:14px;margin-bottom:14px">
+<div style="display:grid;gap:10px">
+<label style="font-size:12.5px">Nome<input class="inp" id="nv-nome" autocomplete="off" placeholder="Ex.: Lucas Pereira" style="width:100%;margin-top:4px"></label>
+<label style="font-size:12.5px">E-mail (login dele)<input class="inp" id="nv-email" type="email" autocomplete="off" autocapitalize="off" placeholder="lucas@gmail.com" style="width:100%;margin-top:4px"></label>
+<label style="font-size:12.5px">Senha<span style="display:flex;gap:8px;margin-top:4px"><input class="inp" id="nv-senha" autocomplete="off" style="flex:1"><button class="btn" type="button" id="nv-gerar">Gerar</button></span></label>
+<label style="font-size:12.5px">Nome do link<span style="display:flex;align-items:center;gap:6px;margin-top:4px"><span style="color:#9A9AA8;white-space:nowrap">meufinaz.com.br/</span><input class="inp" id="nv-codigo" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0"></span></label>
+<label style="font-size:12.5px">WhatsApp (opcional)<input class="inp" id="nv-whats" inputmode="tel" placeholder="(61) 99999-9999" style="width:100%;margin-top:4px"></label>
+</div>
+<button class="btn pri" type="button" id="nv-criar" style="width:100%;margin-top:12px">Criar e gerar mensagem</button>
+<p id="nv-erro" style="color:#FF8CC4;font-size:13.5px;margin:10px 0 0" hidden></p>
+<div id="nv-ok" hidden style="margin-top:12px">
+<p style="color:#C6F432;font-weight:700;margin:0 0 6px">Afiliado criado! Mande isso pra ele:</p>
+<textarea id="nv-msg" readonly rows="8" class="inp" style="width:100%;font-size:13.5px;line-height:1.45;padding:10px;resize:vertical"></textarea>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="button" id="nv-copiar" style="flex:1">Copiar mensagem</button><a class="btn" id="nv-wa" target="_blank" rel="noopener" style="flex:1;text-decoration:none" hidden>Mandar no WhatsApp</a></div>
+</div>
+</div>
 <p class="hint" style="margin:0 0 12px;font-size:13px">Cadastro dos amigos: <a id="af-link-cad" target="_blank" rel="noopener" style="color:#C6F432">figurinhasvip.vercel.app/afiliado#cadastro</a>. Eles colocam a chave Pix lá. Quando pagar o valor "A pagar" no Pix, clique em <b>Marquei como pago</b>.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
 <div><label for="af-p999" style="font-size:12px">Padrão no site de R$ 9,99</label><input class="inp" id="af-p999" inputmode="decimal" style="width:120px;min-height:40px"></div>
@@ -445,9 +462,11 @@ input.inp:focus{border-color:#C6F432}
     box.innerHTML =
       '<button class="btn" type="button" id="af-voltar">‹ Voltar pros afiliados</button>' +
       '<div class="det-top" style="margin-top:14px"><span class="av">' + esc(a.nome.trim()[0] || '?').toUpperCase() + '</span><div style="flex:1;min-width:200px"><h2 style="margin:0;font-size:20px">' + esc(a.nome) + (a.ativo ? '' : ' <span class="tag">pausado</span>') + '</h2>' +
-        '<div style="color:#9A9AA8;font-size:13px;margin-top:3px">' + wa(a.whatsapp, a.nome) + ' · afiliado desde ' + new Date(a.criado_em).toLocaleDateString('pt-BR') + '</div></div>' +
+        '<div style="color:#9A9AA8;font-size:13px;margin-top:3px">' + (a.whatsapp ? wa(a.whatsapp, a.nome) : 'sem WhatsApp') + ' · afiliado desde ' + new Date(a.criado_em).toLocaleDateString('pt-BR') + '</div></div>' +
         '<div style="text-align:right"><div style="color:#9A9AA8;font-size:12px;font-weight:600">A PAGAR</div><div style="font-family:Bricolage Grotesque,sans-serif;font-weight:800;font-size:30px;color:#C6F432">' + brl(d.saldo) + '</div></div></div>' +
       '<div class="det-ln"><div>Chave Pix<small>copie e pague pelo app do banco</small></div><b style="user-select:all;text-align:right">' + (a.chave_pix ? esc(a.chave_pix) : '<span style="color:#FF8CC4">sem chave cadastrada</span>') + '</b></div>' +
+      (a.email ? '<div class="det-ln"><div>Login (e-mail)</div><span style="user-select:all;font-size:13px">' + esc(a.email) + '</span></div>' : '') +
+      '<div class="det-ln"><div>Página (bio)</div><a href="https://meufinaz.com.br/' + esc(a.codigo) + '" target="_blank" rel="noopener" style="color:#7FD3FF;font-size:13px">meufinaz.com.br/' + esc(a.codigo) + '</a></div>' +
       '<div class="det-ln"><div>Link R$ 9,99</div><span style="user-select:all;font-size:13px">' + esc('figurinhasdesom.vercel.app/a/' + a.codigo) + '</span></div>' +
       '<div class="det-ln"><div>Link R$ 5,99</div><span style="user-select:all;font-size:13px">' + esc('figurinhasvip.vercel.app/a/' + a.codigo) + '</span></div>' +
       '<h3 class="det-h">Funil do link dele</h3><div class="det-kp">' +
@@ -475,6 +494,39 @@ input.inp:focus{border-color:#C6F432}
     $('af-voltar').onclick = function () { afAberto = null; box.hidden = true; $('af-card').hidden = false; };
   }
   $('af-lista').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-det]'); if (b) abrirAfiliado(b.getAttribute('data-det')); });
+
+  // ---------- criar afiliado ----------
+  function slug(t) { return String(t || '').split(/\s+/)[0].normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 30); }
+  function senhaNova() { var c = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var r = crypto.getRandomValues(new Uint8Array(8)); for (var i = 0; i < 8; i++) s += c[r[i] % c.length]; return s; }
+  var codigoMexido = false;
+  $('af-novo-btn').onclick = function () {
+    var box = $('af-novo'); box.hidden = !box.hidden;
+    if (!box.hidden) { ['nv-nome', 'nv-email', 'nv-codigo', 'nv-whats'].forEach(function (i) { $(i).value = ''; }); $('nv-senha').value = senhaNova(); codigoMexido = false; $('nv-ok').hidden = $('nv-erro').hidden = true; $('nv-nome').focus(); }
+  };
+  $('nv-gerar').onclick = function () { $('nv-senha').value = senhaNova(); };
+  $('nv-nome').addEventListener('input', function () { if (!codigoMexido) $('nv-codigo').value = slug(this.value); });
+  $('nv-codigo').addEventListener('input', function () { codigoMexido = true; this.value = this.value.toLowerCase().replace(/[^a-z0-9]/g, ''); });
+  $('nv-criar').onclick = async function () {
+    var b = this; b.disabled = true; $('nv-erro').hidden = true; $('nv-ok').hidden = true;
+    var corpo = { nome: $('nv-nome').value.trim(), email: $('nv-email').value.trim(), senha: $('nv-senha').value.trim(), codigo: $('nv-codigo').value.trim(), whatsapp: $('nv-whats').value };
+    try {
+      var r = await api('admin_af_criar', corpo);
+      var m = 'Oi, ' + corpo.nome.split(' ')[0] + '! Seu acesso de afiliado do Pack de Figurinhas com Som 🔊\n\n' +
+        'Painel: figurinhasvip.vercel.app/afiliado\nE-mail: ' + corpo.email.toLowerCase() + '\nSenha: ' + corpo.senha + '\n\n' +
+        'Sua página pra colocar na bio: meufinaz.com.br/' + r.codigo + '\n\n' +
+        'Entra no painel e coloca sua foto, seu @ e sua chave Pix. Cada venda pelo seu link cai lá na hora.';
+      $('nv-msg').value = m; $('nv-ok').hidden = false;
+      var w = corpo.whatsapp.replace(/\D/g, '');
+      if (w.length >= 10) { $('nv-wa').hidden = false; $('nv-wa').href = 'https://wa.me/' + (w.length <= 11 ? '55' + w : w) + '?text=' + encodeURIComponent(m); } else $('nv-wa').hidden = true;
+      carregarAfiliados();
+    } catch (e) { $('nv-erro').textContent = e.message; $('nv-erro').hidden = false; }
+    b.disabled = false;
+  };
+  $('nv-copiar').onclick = function () {
+    var t = $('nv-msg').value, b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () { $('nv-msg').select(); document.execCommand('copy'); })
+      .finally(function () { b.textContent = 'Copiado!'; setTimeout(function () { b.textContent = 'Copiar mensagem'; }, 1500); });
+  };
   $('af-link-cad').href = location.origin + '/afiliado#cadastro';
   $('af-link-cad').textContent = location.host + '/afiliado#cadastro';
   $('af-salvar-padrao').addEventListener('click', async function () {

@@ -71,8 +71,8 @@
           <label for="c-nome">Nome e sobrenome</label>
           <input id="c-nome" autocomplete="name">
         </div>
-        <label for="c-fone">Seu WhatsApp</label>
-        <input id="c-fone" inputmode="tel" autocomplete="tel" placeholder="(61) 99999-9999">
+        <label for="c-fone" id="l-fone">WhatsApp ou e-mail</label>
+        <input id="c-fone" autocomplete="username" autocapitalize="off" placeholder="(61) 99999-9999 ou seu@email.com">
         <label for="c-senha">Senha</label>
         <input id="c-senha" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
         <div id="so-cadastro2" hidden>
@@ -168,6 +168,9 @@
     $('so-cadastro').hidden = $('so-cadastro2').hidden = !modoCadastro;
     $('b-entrar').textContent = modoCadastro ? 'Criar minha conta' : 'Entrar';
     $('c-senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
+    $('l-fone').textContent = modoCadastro ? 'Seu WhatsApp' : 'WhatsApp ou e-mail';
+    $('c-fone').inputMode = modoCadastro ? 'tel' : 'text';
+    $('c-fone').placeholder = modoCadastro ? '(61) 99999-9999' : '(61) 99999-9999 ou seu@email.com';
     $('troca').innerHTML = modoCadastro ? 'Já tem conta? <a id="ir-cadastro">Entrar</a>' : 'Ainda não é afiliado? <a id="ir-cadastro">Criar minha conta</a>';
     $('ir-cadastro').onclick = function () { modoCadastro = !modoCadastro; msg('m-entrar', ''); mostrarEntrar(); };
   }
@@ -175,7 +178,7 @@
   $('f-entrar').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('b-entrar'); b.disabled = true; msg('m-entrar', '');
-    var corpo = { whatsapp: $('c-fone').value, senha: $('c-senha').value };
+    var corpo = { whatsapp: $('c-fone').value, login: $('c-fone').value, senha: $('c-senha').value };
     if (modoCadastro) { corpo.nome = $('c-nome').value; corpo.chave_pix = $('c-pix').value; }
     api(modoCadastro ? 'af_cadastrar' : 'af_entrar', corpo).then(function (j) {
       token = j.token; try { localStorage.setItem('fig_af_token', token); } catch (e) {}
@@ -198,8 +201,8 @@
       $('c599').textContent = brl(d.comissao_599);
       $('g999').textContent = brl(d.comissao_999);
       $('g599').textContent = brl(d.comissao_599);
-      $('l-pag').textContent = SITE_599 + '/p/' + d.codigo;
-      $('a-pag').href = SITE_599 + '/p/' + d.codigo;
+      $('l-pag').textContent = 'meufinaz.com.br/' + d.codigo;
+      $('a-pag').href = 'https://meufinaz.com.br/' + d.codigo;
       if (document.activeElement !== $('p-arroba')) $('p-arroba').value = d.arroba ? '@' + d.arroba : '';
       mostrarFoto(d.foto_url, d.nome);
       if (document.activeElement !== $('p-pix')) $('p-pix').value = d.chave_pix || '';

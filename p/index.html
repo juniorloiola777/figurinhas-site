@@ -121,7 +121,8 @@
 <script>
   // pagina de links de cada afiliado: /p/codigo
   (function () {
-    var codigo = (location.pathname.split('/')[2] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    var partes = location.pathname.split('/').filter(Boolean);
+    var codigo = ((partes[0] === 'p' ? partes[1] : partes[0]) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!codigo) return;
     document.getElementById('botao').href = 'https://figurinhasvip.vercel.app/a/' + codigo;
     document.getElementById('ini').textContent = codigo[0].toUpperCase();
