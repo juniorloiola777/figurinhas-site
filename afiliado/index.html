@@ -107,7 +107,7 @@
     </div>
 
     <div class="card">
-      <h2>Últimas vendas</h2>
+      <h2>Vendas pagas</h2>
       <table><tbody id="t-vendas"></tbody></table>
     </div>
 
@@ -174,7 +174,7 @@
       $('c599').textContent = brl(d.comissao_599);
       if (document.activeElement !== $('p-pix')) $('p-pix').value = d.chave_pix || '';
       $('t-vendas').innerHTML = d.vendas.length ? d.vendas.map(function (v) {
-        return '<tr><td>' + dt(v.em) + '</td><td>Pack ' + brl(v.preco) + '</td><td class="num" style="color:#C6F432">+' + brl(v.comissao) + '</td></tr>';
+        return '<tr><td><b>' + esc(v.nome) + '</b><br><small style="color:#A3A3B2">' + dt(v.em) + ' · pagou ' + brl(v.preco) + '</small></td><td class="num" style="color:#C6F432">+' + brl(v.comissao) + '</td></tr>';
       }).join('') : '<tr><td class="vazio">Nenhuma venda ainda. Divulga seu link! 🚀</td></tr>';
       $('t-pags').innerHTML = d.pagamentos.length ? d.pagamentos.map(function (p) {
         return '<tr><td>' + dt(p.pago_em) + '</td><td>' + esc(p.obs || 'Pix') + '</td><td class="num">' + brl(p.valor) + '</td></tr>';

@@ -463,7 +463,11 @@ Pagamento seguro via Mercado Pago
       var r = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30);
       if (r) { localStorage.setItem('fig_ref', JSON.stringify({ c: r, t: Date.now() })); return r; }
       var g = JSON.parse(localStorage.getItem('fig_ref') || 'null');
-      if (g && g.c && Date.now() - g.t < 30 * 864e5) return g.c;
+      if (g && g.c && Date.now() - g.t < 30 * 864e5) {
+        // deixa o codigo no endereco: se a pessoa copiar o link e abrir em outro navegador, a venda continua do afiliado
+        var u = new URL(location.href); u.searchParams.set('ref', g.c); history.replaceState(null, '', u.pathname + u.search + u.hash);
+        return g.c;
+      }
     } catch (e) {}
     return '';
   })();
