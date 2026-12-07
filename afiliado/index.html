@@ -109,6 +109,11 @@
       <label for="p-arroba" style="display:block;margin:14px 0 6px;font-size:13px;color:var(--sub);font-weight:600">Seu @ do Instagram</label>
       <input id="p-arroba" placeholder="@seuperfil" autocapitalize="off" autocorrect="off">
       <button class="btn pri" id="b-arroba" type="button">Salvar @</button>
+      <div style="margin-top:16px;font-size:13px;color:var(--sub);font-weight:600">O botão da sua página leva para</div>
+      <div class="esc-loja" style="display:flex;gap:8px;margin-top:6px">
+        <button type="button" class="btn" data-loja="599" style="flex:1">R$ 5,99</button>
+        <button type="button" class="btn" data-loja="999" style="flex:1">R$ 9,99</button>
+      </div>
       <p class="msg" id="m-pag" hidden></p>
       <div class="link"><div style="flex:1;min-width:0"><span class="preco">Link da sua página (bio)</span><div class="url" id="l-pag"></div></div><button class="btn" data-copiar="l-pag">Copiar</button></div>
       <a class="btn" id="a-pag" target="_blank" rel="noopener" style="width:100%;margin-top:10px;text-decoration:none">Ver minha página</a>
@@ -194,6 +199,7 @@
       $('a-pag').href = 'https://meufinaz.com.br/' + d.codigo;
       if (document.activeElement !== $('p-arroba')) $('p-arroba').value = d.arroba ? '@' + d.arroba : '';
       mostrarFoto(d.foto_url, d.nome);
+      marcarLoja(d.pagina_loja);
       if (document.activeElement !== $('p-pix')) $('p-pix').value = d.chave_pix || '';
       $('t-vendas').innerHTML = d.vendas.length ? d.vendas.map(function (v) {
         return '<tr><td><b>' + esc(v.nome) + '</b><br><small style="color:#A3A3B2">' + dt(v.em) + ' · pagou ' + brl(v.preco) + '</small></td><td class="num" style="color:#C6F432">+' + brl(v.comissao) + '</td></tr>';
@@ -213,6 +219,19 @@
     if (url) b.innerHTML = '<img src="' + esc(url) + '" alt="" style="width:100%;height:100%;object-fit:cover">';
     else b.textContent = String(nome || '?').trim()[0].toUpperCase();
   }
+  function marcarLoja(l) {
+    document.querySelectorAll('[data-loja]').forEach(function (b) {
+      var on = b.getAttribute('data-loja') === (l === '999' ? '999' : '599');
+      b.style.background = on ? 'var(--lima)' : ''; b.style.color = on ? '#0B0B10' : ''; b.style.borderColor = on ? 'transparent' : '';
+      b.textContent = (on ? '✓ ' : '') + (b.getAttribute('data-loja') === '999' ? 'R$ 9,99' : 'R$ 5,99');
+    });
+  }
+  document.querySelectorAll('[data-loja]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var l = b.getAttribute('data-loja'); marcarLoja(l);
+      api('af_salvar', { pagina_loja: l }).then(function () { msg('m-pag', 'Pronto! O botão da sua página agora leva pro site de ' + (l === '999' ? 'R$ 9,99' : 'R$ 5,99') + '.', true); }).catch(function (e) { msg('m-pag', e.message); });
+    });
+  });
   $('b-arroba').addEventListener('click', function () {
     api('af_salvar', { arroba: $('p-arroba').value }).then(function (r) {
       $('p-arroba').value = r.arroba ? '@' + r.arroba : ''; msg('m-pag', 'Salvo! Já aparece na sua página.', true);

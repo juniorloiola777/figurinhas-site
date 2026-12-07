@@ -129,6 +129,7 @@
     fetch('https://qnksxpzrzeniwpawgkvc.supabase.co/functions/v1/api?acao=af_pagina&codigo=' + encodeURIComponent(codigo))
       .then(function (r) { return r.json(); }).then(function (d) {
         if (!d || d.erro) return;
+        if (d.loja === '999') document.getElementById('botao').href = 'https://figurinhasdesom.vercel.app/a/' + codigo;
         var nome = d.arroba ? '@' + d.arroba : d.nome;
         document.getElementById('arroba').textContent = nome;
         document.title = nome + ' · Figurinhas com Som';
