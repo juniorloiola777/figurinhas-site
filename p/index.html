@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base href="/p/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Figurinhas com Som</title>
+<meta name="description" content="Pack de figurinhas com som para o WhatsApp.">
+<meta property="og:title" content="Pack de Figurinhas com Som">
+<meta property="og:description" content="+10 mil figurinhas para o WhatsApp.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon: #2FA8FF; --neon2: #7FD3FF; --txt: #F2F7FF; --sub: #93A7C2;
+    --vidro: rgba(12, 22, 42, .38); --vidro-hover: rgba(18, 34, 64, .5);
+    --borda: rgba(90, 180, 255, .28);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #000; color: var(--txt); font-family: Inter, system-ui, -apple-system, sans-serif; }
+  body { min-height: 100svh; overflow-x: hidden; }
+
+  #universo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: #000; touch-action: pan-y; }
+  .veu { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(0,0,0,.3), rgba(0,0,0,.08) 60%, rgba(0,0,0,0) 75%),
+                linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,.5)); }
+
+  main { position: relative; z-index: 2; min-height: 100svh; justify-content: center; width: 100%; max-width: 480px; margin: 0 auto; padding: calc(42px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+  main a, .foto { pointer-events: auto; }
+
+  /* perfil */
+  .foto { position: relative; width: 116px; height: 116px; border-radius: 50%; padding: 3px; }
+  .foto::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(from 0deg, var(--neon), #ffffff, var(--neon2), #0B5CFF, var(--neon)); animation: gira 6s linear infinite; filter: blur(.3px); }
+  .foto::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(47,168,255,.45), rgba(47,168,255,0) 68%); z-index: -1; animation: pulsa 3.2s ease-in-out infinite; }
+  .foto .ini { position: relative; width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 46px; font-weight: 800; color: #04121F; background: linear-gradient(135deg, #B9E8FF, #43B4FF); border: 3px solid #000; }
+  .foto img { position: relative; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 3px solid #000; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @keyframes pulsa { 50% { opacity: .55; transform: scale(1.06); } }
+
+  .nome { display: inline-flex; align-items: center; gap: 7px; margin: 18px 0 6px; font-size: 23px; font-weight: 800; letter-spacing: -.01em; text-shadow: 0 0 22px rgba(0,0,0,.9), 0 2px 6px rgba(0,0,0,.8); }
+  .selo { width: 21px; height: 21px; filter: drop-shadow(0 0 6px rgba(47,168,255,.8)); }
+  .frase { margin: 0 0 26px; font-size: 12.5px; font-weight: 600; letter-spacing: .28em; color: var(--neon2); text-shadow: 0 0 14px rgba(47,168,255,.55), 0 0 18px rgba(0,0,0,.9); }
+
+  /* cards */
+  .links { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 14px; text-decoration: none; color: var(--txt); text-align: left;
+    background: var(--vidro); border: 1px solid var(--borda); border-radius: 18px;
+    -webkit-backdrop-filter: blur(9px) saturate(140%); backdrop-filter: blur(9px) saturate(140%);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.45), 0 0 18px rgba(47,168,255,.08);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, background .25s, box-shadow .25s; }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(120deg, rgba(127,211,255,.0), rgba(127,211,255,.75), rgba(127,211,255,0) 60%); background-size: 250% 100%; background-position: 100% 0;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; transition: background-position .8s ease; }
+  .card:hover { transform: translateY(-2px); background: var(--vidro-hover); border-color: rgba(127,211,255,.55); box-shadow: 0 0 0 1px rgba(255,255,255,.05) inset, 0 14px 34px rgba(0,0,0,.5), 0 0 26px rgba(47,168,255,.28); }
+  .card:hover::before { background-position: 0 0; }
+  .card:active { transform: scale(.975); }
+  .ic { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(145deg, rgba(47,168,255,.28), rgba(11,92,255,.12)); border: 1px solid rgba(127,211,255,.25); box-shadow: 0 0 16px rgba(47,168,255,.22) inset; }
+  .ic svg { width: 23px; height: 23px; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font-size: 15.5px; font-weight: 700; }
+  .txt small { display: block; margin-top: 3px; font-size: 12.8px; color: var(--sub); }
+  .seta { width: 20px; height: 20px; flex: 0 0 20px; color: var(--neon2); transition: transform .25s; }
+  .card:hover .seta { transform: translateX(4px); }
+  .onda-clique { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(127,211,255,.45), rgba(127,211,255,0) 70%); transform: scale(0); animation: clique .6s ease-out forwards; }
+  @keyframes clique { to { transform: scale(1); opacity: 0; } }
+
+  .card.destaque { padding: 18px 18px 18px 16px; border: none; color: #04121F;
+    background: linear-gradient(115deg, #B9E8FF 0%, #7FD3FF 38%, #43B4FF 100%);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.55) inset, 0 14px 40px rgba(47,168,255,.45), 0 0 60px rgba(127,211,255,.35);
+    animation: entra .7s cubic-bezier(.2,.8,.2,1) .2s forwards, respira 2.6s ease-in-out 1s infinite; }
+  .card.destaque::before { display: none; }
+  .card.destaque::after { content: ""; position: absolute; top: 0; left: -60%; width: 45%; height: 100%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-20deg); animation: brilhoBtn 3.2s ease-in-out infinite; }
+  .card.destaque .ic { background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.7); color: #04335C; box-shadow: none; }
+  .card.destaque .txt b { font-size: clamp(12.5px, 3.6vw, 15px); font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+  .card.destaque .txt small { color: rgba(4,30,56,.75); font-weight: 600; }
+  .card.destaque .seta { color: #04335C; }
+  .card.destaque .ic.mini { width: 54px; height: 54px; flex: 0 0 54px; padding: 0; overflow: hidden; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 4px 14px rgba(4,40,80,.35); }
+  .card.destaque .ic.mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card.destaque:hover { background: linear-gradient(115deg, #D2F0FF 0%, #95DCFF 38%, #55BDFF 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.7) inset, 0 18px 46px rgba(47,168,255,.55), 0 0 80px rgba(127,211,255,.5); }
+  @keyframes respira { 50% { transform: scale(1.025); box-shadow: 0 0 0 1px rgba(255,255,255,.6) inset, 0 18px 50px rgba(47,168,255,.6), 0 0 80px rgba(127,211,255,.5); } }
+  @keyframes brilhoBtn { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  @media (prefers-reduced-motion: reduce) { .card.destaque, .card.destaque::after { animation: none; opacity: 1; transform: none; } }
+  footer { margin-top: 30px; font-size: 11.5px; font-weight: 600; letter-spacing: .3em; color: rgba(147,167,194,.85); text-shadow: 0 0 14px rgba(0,0,0,.9); }
+
+  .entra { opacity: 0; transform: translateY(14px); animation: entra .7s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes entra { to { opacity: 1; transform: none; } }
+  @media (min-width: 700px) { main { padding-top: 64px; } .foto { width: 128px; height: 128px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .foto::before, .foto::after { animation: none; }
+    .entra { animation: none; opacity: 1; transform: none; }
+    .card, .seta { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="universo" aria-hidden="true"></canvas>
+<div class="veu"></div>
+
+<main>
+  <div class="foto entra" id="foto"><span class="ini" id="ini"></span></div>
+  <h1 class="nome entra" style="animation-delay:.08s"><span id="arroba"></span>
+    <svg class="selo" viewBox="0 0 24 24" aria-label="Verificado"><path fill="#2FA8FF" d="M12 1l2.6 2.1 3.3-.4 1.1 3.1 3 1.6-.9 3.2.9 3.2-3 1.6-1.1 3.1-3.3-.4L12 23l-2.6-2.1-3.3.4-1.1-3.1-3-1.6.9-3.2-.9-3.2 3-1.6 1.1-3.1 3.3.4z"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </h1>
+  <p class="frase entra" style="animation-delay:.14s">CLIQUE NO LINK ABAIXO</p>
+
+  <nav class="links">
+    <a class="card destaque entra" style="animation-delay:.2s" id="botao" href="https://figurinhasvip.vercel.app/">
+      <span class="ic mini"><img src="mini.jpg" alt="" width="52" height="52"></span>
+      <span class="txt"><b>PACK DE FIGURINHAS COM SOM</b><small>+10 mil figurinhas para o WhatsApp</small></span>
+      <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+  </nav>
+
+  <footer class="entra" style="animation-delay:.52s">OBRIGADO POR ESTAR AQUI</footer>
+</main>
+
+<script>
+  // pagina de links de cada afiliado: /p/codigo
+  (function () {
+    var codigo = (location.pathname.split('/')[2] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!codigo) return;
+    document.getElementById('botao').href = 'https://figurinhasvip.vercel.app/a/' + codigo;
+    document.getElementById('ini').textContent = codigo[0].toUpperCase();
+    fetch('https://qnksxpzrzeniwpawgkvc.supabase.co/functions/v1/api?acao=af_pagina&codigo=' + encodeURIComponent(codigo))
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || d.erro) return;
+        var nome = d.arroba ? '@' + d.arroba : d.nome;
+        document.getElementById('arroba').textContent = nome;
+        document.title = nome + ' · Figurinhas com Som';
+        if (d.foto_url) {
+          var img = new Image(); img.alt = 'Foto de ' + nome; img.width = img.height = 116;
+          img.onload = function () { var f = document.getElementById('foto'); f.innerHTML = ''; f.appendChild(img); };
+          img.src = d.foto_url;
+        } else if (d.nome) document.getElementById('ini').textContent = d.nome[0].toUpperCase();
+      }).catch(function () {});
+  })();
+
+  // onda de luz no card ao tocar
+  document.querySelectorAll('.card').forEach(function (c) {
+    c.addEventListener('pointerdown', function (e) {
+      var r = c.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2;
+      var o = document.createElement('span'); o.className = 'onda-clique';
+      o.style.width = o.style.height = s + 'px';
+      o.style.left = (e.clientX - r.left - s / 2) + 'px'; o.style.top = (e.clientY - r.top - s / 2) + 'px';
+      c.appendChild(o); setTimeout(function () { o.remove(); }, 650);
+    });
+  });
+</script>
+<script type="importmap">{ "imports": { "three": "./three.module.js" } }</script>
+<script type="module" src="globo.js"></script>
+</body>
+</html>

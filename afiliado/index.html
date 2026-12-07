@@ -109,6 +109,21 @@
     </div>
 
     <div class="card">
+      <h2>Sua página de links 🌎</h2>
+      <p style="color:var(--sub);font-size:14px;margin:0 0 12px">Coloque na bio do Instagram. Quem tocar no botão já cai no seu link de afiliado.</p>
+      <div style="display:flex;align-items:center;gap:14px">
+        <label for="f-foto" style="cursor:pointer;flex:0 0 76px"><span id="pv-foto" style="width:76px;height:76px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#B9E8FF,#43B4FF);color:#04121F;font-weight:800;font-size:30px;border:2px solid #2FA8FF"></span></label>
+        <div style="flex:1;min-width:0"><label for="f-foto" class="btn" style="width:100%;cursor:pointer">📷 Trocar foto</label><input id="f-foto" type="file" accept="image/*" hidden></div>
+      </div>
+      <label for="p-arroba" style="display:block;margin:14px 0 6px;font-size:13px;color:var(--sub);font-weight:600">Seu @ do Instagram</label>
+      <input id="p-arroba" placeholder="@seuperfil" autocapitalize="off" autocorrect="off">
+      <button class="btn pri" id="b-arroba" type="button">Salvar @</button>
+      <p class="msg" id="m-pag" hidden></p>
+      <div class="link"><div style="flex:1;min-width:0"><span class="preco">Link da sua página (bio)</span><div class="url" id="l-pag"></div></div><button class="btn" data-copiar="l-pag">Copiar</button></div>
+      <a class="btn" id="a-pag" target="_blank" rel="noopener" style="width:100%;margin-top:10px;text-decoration:none">Ver minha página</a>
+    </div>
+
+    <div class="card">
       <h2>Sua chave Pix</h2>
       <input id="p-pix" placeholder="CPF, celular, e-mail ou chave aleatória">
       <button class="btn pri" id="b-pix" type="button">Salvar chave Pix</button>
@@ -183,6 +198,10 @@
       $('c599').textContent = brl(d.comissao_599);
       $('g999').textContent = brl(d.comissao_999);
       $('g599').textContent = brl(d.comissao_599);
+      $('l-pag').textContent = SITE_599 + '/p/' + d.codigo;
+      $('a-pag').href = SITE_599 + '/p/' + d.codigo;
+      if (document.activeElement !== $('p-arroba')) $('p-arroba').value = d.arroba ? '@' + d.arroba : '';
+      mostrarFoto(d.foto_url, d.nome);
       if (document.activeElement !== $('p-pix')) $('p-pix').value = d.chave_pix || '';
       $('t-vendas').innerHTML = d.vendas.length ? d.vendas.map(function (v) {
         return '<tr><td><b>' + esc(v.nome) + '</b><br><small style="color:#A3A3B2">' + dt(v.em) + ' · pagou ' + brl(v.preco) + '</small></td><td class="num" style="color:#C6F432">+' + brl(v.comissao) + '</td></tr>';
@@ -197,6 +216,33 @@
     });
   }
 
+  function mostrarFoto(url, nome) {
+    var b = $('pv-foto');
+    if (url) b.innerHTML = '<img src="' + esc(url) + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+    else b.textContent = String(nome || '?').trim()[0].toUpperCase();
+  }
+  $('b-arroba').addEventListener('click', function () {
+    api('af_salvar', { arroba: $('p-arroba').value }).then(function (r) {
+      $('p-arroba').value = r.arroba ? '@' + r.arroba : ''; msg('m-pag', 'Salvo! Já aparece na sua página.', true);
+    }).catch(function (e) { msg('m-pag', e.message); });
+  });
+  $('f-foto').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    msg('m-pag', 'Enviando foto…', true);
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      // recorta quadrado no meio e reduz pra 480px
+      var lado = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 480;
+      c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 480, 480);
+      URL.revokeObjectURL(url);
+      api('af_foto', { imagem: c.toDataURL('image/jpeg', 0.86) }).then(function (r) {
+        mostrarFoto(r.foto_url); msg('m-pag', 'Foto atualizada!', true);
+      }).catch(function (e) { msg('m-pag', e.message); });
+    };
+    img.onerror = function () { msg('m-pag', 'Não consegui abrir essa imagem. Tente outra.'); };
+    img.src = url;
+    this.value = '';
+  });
   $('b-pix').addEventListener('click', function () {
     api('af_salvar', { chave_pix: $('p-pix').value }).then(function () { msg('m-pix', 'Chave Pix salva!', true); }).catch(function (e) { msg('m-pix', e.message); });
   });

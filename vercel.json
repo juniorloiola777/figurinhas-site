@@ -22,6 +22,15 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/p/(.*)\\.(js|jpg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -47,6 +56,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/p/:codigo",
+      "destination": "/p/"
+    },
     {
       "source": "/",
       "has": [
