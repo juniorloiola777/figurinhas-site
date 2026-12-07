@@ -83,6 +83,14 @@ input.inp:focus{border-color:#C6F432}
 .tg input{accent-color:#C6F432}
 .logs{max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;color:#C9C9D4;background:#0F0F15;border:1px solid #23232E;border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
 .logs div span{color:#6E6E7C;margin-right:8px}
+.af-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.af{background:#0F0F15;border:1px solid #23232E;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.af-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.af-top b{font-size:15px}.af-top small{display:block;margin-top:2px}
+.af-pagar{text-align:right}.af-pagar span{display:block;color:#9A9AA8;font-size:11.5px;font-weight:600}.af-pagar strong{color:#C6F432;font-size:20px}
+.af-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#C9C9D4}.af-meta span{color:#9A9AA8}
+.af-com{display:flex;gap:10px}.af-com label{flex:1;margin:0;font-size:11.5px;color:#9A9AA8;font-weight:600}.af-com input{margin-top:4px;width:100%;min-height:38px}
+.af-acoes{display:flex;gap:8px;flex-wrap:wrap}.af-acoes .btn{flex:1;min-height:40px}
 @media (max-width:600px){.fun .r{grid-template-columns:110px 1fr 56px}.kpi .n{font-size:24px}.dois{grid-template-columns:1fr}}
 </style>
 </head>
@@ -187,7 +195,7 @@ input.inp:focus{border-color:#C6F432}
 <button class="btn" type="button" id="af-salvar-padrao">Salvar padrão</button>
 <span id="af-msg" class="ok" hidden></span>
 </div>
-<div class="tw"><table><thead><tr><th>Afiliado</th><th>Código</th><th>Vendas</th><th>Ganha 9,99</th><th>Ganha 5,99</th><th>A pagar</th><th>Chave Pix</th><th></th></tr></thead><tbody id="af-lista"><tr><td colspan="8" class="vazio">Carregando…</td></tr></tbody></table></div>
+<div id="af-lista" class="af-grade"><div class="vazio">Carregando…</div></div>
 </div>
 
 <div class="card">
@@ -318,19 +326,23 @@ input.inp:focus{border-color:#C6F432}
   function num(v) { var n = String(v).replace(',', '.').trim(); return n === '' ? '' : Number(n); }
   async function carregarAfiliados() {
     try { afDados = await api('admin_afiliados'); } catch (e) { $('af-lista').innerHTML = '<tr><td colspan="8" class="vazio">Erro: ' + esc(e.message) + '</td></tr>'; return; }
-    if (document.activeElement !== $('af-p999')) $('af-p999').value = String(afDados.padrao_999).replace('.', ',');
-    if (document.activeElement !== $('af-p599')) $('af-p599').value = String(afDados.padrao_599).replace('.', ',');
+    if (document.activeElement !== $('af-p999')) $('af-p999').value = Number(afDados.padrao_999).toFixed(2).replace('.', ',');
+    if (document.activeElement !== $('af-p599')) $('af-p599').value = Number(afDados.padrao_599).toFixed(2).replace('.', ',');
     var l = afDados.afiliados;
     var devo = l.reduce(function (a, x) { return a + Math.max(0, x.saldo); }, 0);
     $('af-total').textContent = l.length + ' afiliados · a pagar ' + brl(devo);
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#af-lista')) return;
+    var v2 = function (n) { return Number(n).toFixed(2).replace('.', ','); };
     $('af-lista').innerHTML = l.length ? l.map(function (a) {
-      var c = function (campo, padrao) { return '<input class="inp" data-af="' + a.id + '" data-campo="' + campo + '" inputmode="decimal" placeholder="' + String(padrao).replace('.', ',') + '" value="' + (a[campo] != null ? String(a[campo]).replace('.', ',') : '') + '" style="width:78px;min-height:36px;padding:0 8px">'; };
-      return '<tr' + (a.ativo ? '' : ' style="opacity:.5"') + '><td>' + esc(a.nome) + '<br><small>' + wa(a.whatsapp, a.nome) + '</small></td><td>' + esc(a.codigo) + '</td><td class="num">' + a.vendas + '</td><td>' + c('comissao_999', afDados.padrao_999) + '</td><td>' + c('comissao_599', afDados.padrao_599) + '</td>' +
-        '<td class="num" style="color:#C6F432;font-weight:700">' + brl(a.saldo) + '</td><td>' + (a.chave_pix ? '<span style="user-select:all">' + esc(a.chave_pix) + '</span>' : '<span style="color:#FF8CC4">sem chave</span>') + '</td>' +
-        '<td style="white-space:nowrap">' + (a.saldo > 0 ? '<button class="btn" type="button" data-pagar="' + a.id + '" data-valor="' + a.saldo + '" data-nome="' + esc(a.nome) + '">Marquei como pago</button> ' : '') +
-        '<button class="btn" type="button" data-ativo="' + a.id + '" data-v="' + (a.ativo ? '0' : '1') + '">' + (a.ativo ? 'Pausar' : 'Reativar') + '</button></td></tr>';
-    }).join('') : '<tr><td colspan="8" class="vazio">Nenhum afiliado ainda. Mande o link de cadastro pros seus amigos.</td></tr>';
+      var c = function (campo, padrao, rotulo) { return '<label>' + rotulo + '<input class="inp" data-af="' + a.id + '" data-campo="' + campo + '" inputmode="decimal" placeholder="' + v2(padrao) + ' (padrão)" value="' + (a[campo] != null ? v2(a[campo]) : '') + '"></label>'; };
+      return '<div class="af"' + (a.ativo ? '' : ' style="opacity:.5"') + '>' +
+        '<div class="af-top"><div><b>' + esc(a.nome) + '</b><small>' + wa(a.whatsapp, a.nome) + '</small></div><div class="af-pagar"><span>A PAGAR</span><strong>' + brl(a.saldo) + '</strong></div></div>' +
+        '<div class="af-meta"><div><span>Link:</span> /a/' + esc(a.codigo) + '</div><div><span>Vendas:</span> ' + a.vendas + '</div><div><span>Já pago:</span> ' + brl(a.pago) + '</div></div>' +
+        '<div class="af-meta"><div><span>Pix:</span> ' + (a.chave_pix ? '<b style="user-select:all;color:#F4F4F6">' + esc(a.chave_pix) + '</b>' : '<b style="color:#FF8CC4">sem chave</b>') + '</div></div>' +
+        '<div class="af-com">' + c('comissao_999', afDados.padrao_999, 'Ganha no de 9,99') + c('comissao_599', afDados.padrao_599, 'Ganha no de 5,99') + '</div>' +
+        '<div class="af-acoes">' + (a.saldo > 0 ? '<button class="btn pri" type="button" data-pagar="' + a.id + '" data-valor="' + a.saldo + '" data-nome="' + esc(a.nome) + '">Marquei como pago</button>' : '') +
+        '<button class="btn" type="button" data-ativo="' + a.id + '" data-v="' + (a.ativo ? '0' : '1') + '">' + (a.ativo ? 'Pausar' : 'Reativar') + '</button></div></div>';
+    }).join('') : '<div class="vazio">Nenhum afiliado ainda. Mande o link de cadastro pros seus amigos.</div>';
   }
   $('af-link-cad').href = location.origin + '/afiliado#cadastro';
   $('af-link-cad').textContent = location.host + '/afiliado#cadastro';
