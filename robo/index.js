@@ -523,9 +523,19 @@ async function rodarPorteiro(sock) {
   const cfg = lerConfig();
   if (!cfg.porteiro || !cfg.grupoDestino) return;
   const alvos = new Set([cfg.grupoDestino]);
+  let mae = null;
   try {
     const meta = await sock.groupMetadata(cfg.grupoDestino);
-    if (meta?.linkedParent) alvos.add(meta.linkedParent); // a comunidade "mae"
+    mae = meta?.linkedParent || null;
+    if (mae) alvos.add(mae); // a comunidade "mae"
+  } catch (_) {}
+  // todos os grupos da mesma comunidade que pedem aprovacao pra entrar
+  try {
+    const todos = await sock.groupFetchAllParticipating();
+    for (const g of Object.values(todos || {})) {
+      const daComunidade = mae && (g.linkedParent === mae || g.id === mae);
+      if ((daComunidade || g.id === cfg.grupoDestino) && (g.joinApprovalMode || g.memberAddMode !== undefined)) alvos.add(g.id);
+    }
   } catch (_) {}
   const compradores = lerCompradores();
 
@@ -533,8 +543,14 @@ async function rodarPorteiro(sock) {
     let pedidos = [];
     try {
       pedidos = (await sock.groupRequestParticipantsList(alvo)) || [];
-    } catch (_) {
-      continue; // sem permissao ou sem pedidos nesse alvo
+    } catch (err) {
+      const chave = 'erro:' + alvo;
+      if (!avisados.has(chave)) {
+        avisados.add(chave);
+        const nome = (await sock.groupMetadata(alvo).catch(() => null))?.subject || alvo;
+        log(`PORTEIRO: nao consigo ver os pedidos de entrada de "${nome}". O numero do robo precisa ser ADMIN desse grupo. (${err?.message || err})`);
+      }
+      continue;
     }
     for (const item of pedidos) {
       const quem = item.jid;
@@ -645,7 +661,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 7, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos } } });
+    await chamarServidor('robo_ping', { info: { versao: 8, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
