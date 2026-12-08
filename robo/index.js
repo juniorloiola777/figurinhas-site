@@ -576,6 +576,7 @@ async function numeroDoPedido(sock, item) {
 }
 
 const avisados = new Set();
+const pedidoDesde = new Map(); // quem pediu pra entrar e ainda nao tinha compra -> desde quando
 async function rodarPorteiro(sock) {
   const cfg = lerConfig();
   if (!cfg.porteiro || !cfg.grupoDestino) return;
@@ -626,8 +627,12 @@ async function rodarPorteiro(sock) {
           log(`PORTEIRO: APROVADO ${numero} (comprou)`);
           chamarServidor('robo_marcar', { entraram: [compradorDe(numero) || numero] }).catch(() => {});
         } else if (cfg.recusarQuemNaoComprou) {
+          // espera um pouco antes de recusar: o pagamento pode estar caindo agora
+          if (!pedidoDesde.has(quem)) { pedidoDesde.set(quem, Date.now()); log(`PORTEIRO: ${numero} pediu pra entrar e ainda nao achei a compra. Esperando ate 20 min...`); }
+          if (Date.now() - pedidoDesde.get(quem) < 20 * 60000) continue;
+          pedidoDesde.delete(quem);
           await sock.groupRequestParticipantsUpdate(alvo, [quem], 'reject');
-          log(`PORTEIRO: RECUSADO ${numero} (nao esta em compradores.txt)`);
+          log(`PORTEIRO: RECUSADO ${numero} (nao comprou ou o WhatsApp da compra e outro)`);
         } else if (!avisados.has(quem)) {
           avisados.add(quem);
           log(`PORTEIRO: ${numero} pediu pra entrar mas nao esta em compradores.txt (deixei pendente).`);
@@ -771,7 +776,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 11, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 12, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
