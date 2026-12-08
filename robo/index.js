@@ -57,6 +57,60 @@ function limparBruto(b) {
   for (const p of partes) { out.set(p, o); o += p.length; }
   return out;
 }
+// tira respostas/citacoes (contextInfo) que vem dentro da figurinha com som,
+// para chegar so a figurinha, sem "respondendo a fulano" nem legenda de outra mensagem
+function lerCampos(b) {
+  const campos = [];
+  let i = 0;
+  const varint = () => { let v = 0, mul = 1, x; do { if (i >= b.length) throw 0; x = b[i++]; v += (x & 0x7f) * mul; mul *= 128; } while (x & 0x80); return v; };
+  try {
+    while (i < b.length) {
+      const ini = i, chave = varint(), campo = Math.floor(chave / 8), tipo = chave & 7;
+      if (campo < 1) return null;
+      let dIni = -1, dFim = -1;
+      if (tipo === 0) varint();
+      else if (tipo === 1) i += 8;
+      else if (tipo === 2) { const n = varint(); dIni = i; i += n; dFim = i; }
+      else if (tipo === 5) i += 4;
+      else return null;
+      if (i > b.length) return null;
+      campos.push({ campo, tipo, ini, fim: i, dIni, dFim });
+    }
+  } catch (_) { return null; }
+  return campos;
+}
+function pareceContexto(b) {
+  const c = lerCampos(b);
+  if (!c || !c.length) return false;
+  const txt = (f) => Buffer.from(b.subarray(f.dIni, f.dFim)).toString('latin1');
+  return c.some((f) => (f.tipo === 2 && (f.campo === 1 || f.campo === 2 || f.campo === 4) && /@|^[0-9A-F]{16,}$/.test(txt(f))) || (f.tipo === 2 && f.campo === 3) || (f.tipo === 0 && (f.campo === 21 || f.campo === 22)));
+}
+function semContexto(b, prof = 0) {
+  const campos = lerCampos(b);
+  if (!campos || !campos.length || prof > 5) return b;
+  let mudou = false;
+  const partes = [];
+  for (const f of campos) {
+    if (f.tipo === 2 && f.campo === 17 && prof > 0 && pareceContexto(b.subarray(f.dIni, f.dFim))) { mudou = true; continue; }
+    if (f.tipo === 2 && f.dFim > f.dIni) {
+      const dentro = b.subarray(f.dIni, f.dFim);
+      const novo = semContexto(dentro, prof + 1);
+      if (novo !== dentro) {
+        mudou = true;
+        const cab = [];
+        let k = f.campo * 8 + 2; do { let x = k & 0x7f; k = Math.floor(k / 128); if (k) x |= 0x80; cab.push(x); } while (k);
+        let n = novo.length; do { let x = n & 0x7f; n = Math.floor(n / 128); if (n) x |= 0x80; cab.push(x); } while (n);
+        partes.push(Uint8Array.from(cab), novo);
+        continue;
+      }
+    }
+    partes.push(b.subarray(f.ini, f.fim));
+  }
+  if (!mudou) return b;
+  const out = new Uint8Array(partes.reduce((t, p) => t + p.length, 0));
+  let o = 0; for (const p of partes) { out.set(p, o); o += p.length; }
+  return out;
+}
 function instalarBruto(proto) {
   const P = proto && proto.Message;
   if (!P || P.__brutoOk) return;
@@ -412,7 +466,8 @@ async function conectar(conta, aoAbrir) {
             } catch (_) {}
             if (!msg.message) log(`Chegou uma mensagem que o robo nao conseguiu abrir (stub ${msg.messageStubType || '-'} ${(msg.messageStubParameters || []).join(' ')}).`);
             else if (!chaves.length && msg.message[BRUTO] && cfg.enviarNoGrupo && cfg.tipos.figurinhaSom) {
-              const bytes = limparBruto(msg.message[BRUTO]);
+              const limpo = limparBruto(msg.message[BRUTO]);
+              const bytes = limpo && semContexto(limpo);
               if (!bytes || !bytes.length) { log('Chegou uma mensagem de tipo novo, mas vazia.'); continue; }
               const chaveB = require('crypto').createHash('sha256').update(bytes).digest('base64');
               if (cfg.ignorarRepetidas && vistas.has(chaveB)) log('Repetida (figurinha com som), ignorando.');
@@ -663,7 +718,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 9, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 10, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
