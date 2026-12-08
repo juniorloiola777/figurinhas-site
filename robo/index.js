@@ -112,6 +112,8 @@ function lerConfig() {
     { figurinha: true, figurinhaAnimada: true, video: true, gif: true, audio: false },
     cfg.tipos || {}
   );
+  // figurinha com som (formato novo) agora tem chave propria, separada de video
+  if (typeof cfg.tipos.figurinhaSom !== 'boolean') cfg.tipos.figurinhaSom = !!(cfg.tipos.video || cfg.tipos.gif);
   cfg.intervaloMinSegundos = Number(cfg.intervaloMinSegundos ?? 4);
   cfg.intervaloMaxSegundos = Math.max(cfg.intervaloMinSegundos, Number(cfg.intervaloMaxSegundos ?? 9));
   cfg.limitePorHora = Number(cfg.limitePorHora ?? 60);
@@ -409,7 +411,7 @@ async function conectar(conta, aoAbrir) {
               fs.writeFileSync(path.join(pastaD, Date.now() + '.json'), limpo.slice(0, 20000));
             } catch (_) {}
             if (!msg.message) log(`Chegou uma mensagem que o robo nao conseguiu abrir (stub ${msg.messageStubType || '-'} ${(msg.messageStubParameters || []).join(' ')}).`);
-            else if (!chaves.length && msg.message[BRUTO] && cfg.enviarNoGrupo && (cfg.tipos.video || cfg.tipos.gif)) {
+            else if (!chaves.length && msg.message[BRUTO] && cfg.enviarNoGrupo && cfg.tipos.figurinhaSom) {
               const bytes = limparBruto(msg.message[BRUTO]);
               if (!bytes || !bytes.length) { log('Chegou uma mensagem de tipo novo, mas vazia.'); continue; }
               const chaveB = require('crypto').createHash('sha256').update(bytes).digest('base64');
