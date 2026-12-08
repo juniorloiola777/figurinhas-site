@@ -111,6 +111,25 @@ function semContexto(b, prof = 0) {
   let o = 0; for (const p of partes) { out.set(p, o); o += p.length; }
   return out;
 }
+// mapa da estrutura de uma figurinha com som (so numeros de campo, tamanhos e textos curtos;
+// sem chaves de criptografia) pra estudar como montar uma do zero
+let amostraFigSom = null;
+function mapaCampos(b, prof = 0) {
+  const c = lerCampos(b);
+  if (!c) return null;
+  return c.map((f) => {
+    const o = { f: f.campo, t: f.tipo };
+    if (f.tipo === 0) { let i = f.ini; while (b[i] & 0x80) i++; i++; let v = 0, mul = 1, x; do { x = b[i++]; v += (x & 0x7f) * mul; mul *= 128; } while (x & 0x80); o.v = v; }
+    if (f.tipo === 2) {
+      const d = b.subarray(f.dIni, f.dFim);
+      o.n = d.length;
+      const txt = Buffer.from(d).toString('utf8');
+      if (d.length && d.length <= 200 && /^[\x20-\x7e]+$/.test(txt)) o.s = /mmg\.whatsapp|\/v\/t62/.test(txt) ? txt.slice(0, 40) + '...' : txt;
+      else if (prof < 6 && d.length < 4000) { const sub = mapaCampos(d, prof + 1); if (sub && sub.length) o.sub = sub; }
+    }
+    return o;
+  });
+}
 function instalarBruto(proto) {
   const P = proto && proto.Message;
   if (!P || P.__brutoOk) return;
@@ -480,6 +499,7 @@ async function conectar(conta, aoAbrir) {
               const limpo = limparBruto(msg.message[BRUTO]);
               const bytes = limpo && semContexto(limpo);
               if (!bytes || !bytes.length) { log('Chegou uma mensagem de tipo novo, mas vazia.'); continue; }
+              if (!amostraFigSom) { try { amostraFigSom = { em: new Date().toISOString(), campos: mapaCampos(bytes) }; } catch (_) {} }
               const chaveB = require('crypto').createHash('sha256').update(bytes).digest('base64');
               if (cfg.ignorarRepetidas && vistas.has(chaveB)) log('Repetida (figurinha com som), ignorando.');
               else if (!fila.some((f) => f.chave === chaveB)) {
@@ -815,7 +835,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 13, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 14, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
