@@ -76,13 +76,13 @@
           <label for="c-nome">Nome e sobrenome</label>
           <input id="c-nome" autocomplete="name">
         </div>
-        <label for="c-fone" id="l-fone">WhatsApp ou e-mail</label>
-        <input id="c-fone" autocomplete="username" autocapitalize="off" placeholder="(61) 99999-9999 ou seu@email.com">
+        <label for="c-fone" id="l-fone">E-mail</label>
+        <input id="c-fone" type="email" autocomplete="email" autocapitalize="off">
         <label for="c-senha">Senha</label>
-        <input id="c-senha" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
+        <input id="c-senha" type="password" autocomplete="current-password">
         <div id="so-cadastro2" hidden>
           <label for="c-pix">Chave Pix pra receber (pode colocar depois)</label>
-          <input id="c-pix" placeholder="CPF, celular, e-mail ou chave aleatória">
+          <input id="c-pix">
         </div>
         <button class="btn pri" type="submit" id="b-entrar">Entrar</button>
         <p class="msg" id="m-entrar" hidden></p>
@@ -175,9 +175,9 @@
     $('so-cadastro').hidden = $('so-cadastro2').hidden = !modoCadastro;
     $('b-entrar').textContent = modoCadastro ? 'Criar minha conta' : 'Entrar';
     $('c-senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
-    $('l-fone').textContent = modoCadastro ? 'Seu WhatsApp' : 'WhatsApp ou e-mail';
-    $('c-fone').inputMode = modoCadastro ? 'tel' : 'text';
-    $('c-fone').placeholder = modoCadastro ? '(61) 99999-9999' : '(61) 99999-9999 ou seu@email.com';
+    $('l-fone').textContent = modoCadastro ? 'Seu WhatsApp' : 'E-mail';
+    $('c-fone').type = modoCadastro ? 'tel' : 'email';
+    $('c-fone').autocomplete = modoCadastro ? 'tel' : 'email';
     $('troca').innerHTML = modoCadastro ? 'Já tem conta? <a id="ir-cadastro">Entrar</a>' : 'Ainda não é afiliado? <a id="ir-cadastro">Criar minha conta</a>';
     $('ir-cadastro').onclick = function () { modoCadastro = !modoCadastro; msg('m-entrar', ''); mostrarEntrar(); };
   }
