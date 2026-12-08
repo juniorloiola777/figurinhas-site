@@ -624,7 +624,7 @@ async function rodarPorteiro(sock) {
         if (comprou(numero, compradores)) {
           await sock.groupRequestParticipantsUpdate(alvo, [quem], 'approve');
           log(`PORTEIRO: APROVADO ${numero} (comprou)`);
-          chamarServidor('robo_marcar', { entraram: [numero] }).catch(() => {});
+          chamarServidor('robo_marcar', { entraram: [compradorDe(numero) || numero] }).catch(() => {});
         } else if (cfg.recusarQuemNaoComprou) {
           await sock.groupRequestParticipantsUpdate(alvo, [quem], 'reject');
           log(`PORTEIRO: RECUSADO ${numero} (nao esta em compradores.txt)`);
@@ -641,9 +641,58 @@ async function rodarPorteiro(sock) {
 }
 
 
+function compradorDe(numero) {
+  for (const v of variantes(numero)) if (compradorPorVariante.has(v)) return compradorPorVariante.get(v);
+  return null;
+}
+// olha quem ja esta no grupo VIP (e nos grupos da mesma comunidade) e marca no painel
+async function sincronizarMembros() {
+  const cfg = lerConfig();
+  const sock = contas.envio?.sock || contas.principal?.sock || contas.unica?.sock;
+  if (!sock || !cfg.grupoDestino || !faltaMarcar.size) return;
+  try {
+    const ids = new Set([cfg.grupoDestino]);
+    let mae = null;
+    try { mae = (await sock.groupMetadata(cfg.grupoDestino))?.linkedParent || null; } catch (_) {}
+    try {
+      const todos = await sock.groupFetchAllParticipating();
+      for (const g of Object.values(todos || {})) if (mae && (g.linkedParent === mae || g.id === mae)) ids.add(g.id);
+    } catch (_) {}
+    const achados = new Set();
+    for (const id of ids) {
+      let meta = null;
+      try { meta = await sock.groupMetadata(id); } catch (_) { continue; }
+      for (const p of meta?.participants || []) {
+        let num = null;
+        for (const c of [p.phoneNumber, p.pn, p.id, p.jid]) {
+          if (c && String(c).includes('@s.whatsapp.net')) { num = soDigitos(String(c).split('@')[0].split(':')[0]); break; }
+        }
+        if (!num && String(p.id || '').endsWith('@lid')) {
+          try {
+            const map = sock.signalRepository?.lidMapping;
+            const pn = map && map.getPNForLID ? await map.getPNForLID(p.id) : null;
+            if (pn) num = soDigitos(String(pn).split('@')[0].split(':')[0]);
+          } catch (_) {}
+        }
+        const w = num && compradorDe(num);
+        if (w && faltaMarcar.has(w)) achados.add(w);
+      }
+    }
+    if (achados.size) {
+      await chamarServidor('robo_marcar', { entraram: [...achados] });
+      achados.forEach((w) => faltaMarcar.delete(w));
+      log(`SITE: ${achados.size} comprador(es) marcados como "no grupo".`);
+    }
+  } catch (err) {
+    log('SITE: erro ao conferir quem esta no grupo:', err?.message || err);
+  }
+}
+
 // ---------- LIGACAO COM O SITE/PAINEL ----------
 const SERVIDOR_PADRAO = 'https://qnksxpzrzeniwpawgkvc.supabase.co/functions/v1/api';
 let compradoresServidor = new Set();
+let compradorPorVariante = new Map(); // variante do numero -> whatsapp como esta no pedido
+let faltaMarcar = new Set();           // whatsapp de compradores ainda sem 'entrou no grupo'
 let liberadosEnviados = new Set();
 async function chamarServidor(acao, corpo) {
   const cfg = lerConfig();
@@ -659,11 +708,13 @@ async function sincronizarCompradores() {
     if (!r || !Array.isArray(r.compradores)) return;
     const novo = new Set();
     const novosIds = [];
+    const mapa = new Map(), falta = new Set();
     for (const c of r.compradores) {
-      variantes(c.whatsapp).forEach((v) => novo.add(v));
+      variantes(c.whatsapp).forEach((v) => { novo.add(v); mapa.set(v, c.whatsapp); });
+      if (!c.entrou_grupo) falta.add(c.whatsapp);
       if (!liberadosEnviados.has(c.id)) { novosIds.push(c.id); liberadosEnviados.add(c.id); log(`SITE: nova compra liberada -> ${c.nome} (${c.whatsapp})`); }
     }
-    compradoresServidor = novo;
+    compradoresServidor = novo; compradorPorVariante = mapa; faltaMarcar = falta;
     if (novosIds.length) await chamarServidor('robo_marcar', { liberados: novosIds });
   } catch (err) {
     log('SITE: sem conexao com o servidor agora (' + (err?.message || err) + ')');
@@ -679,6 +730,8 @@ function iniciarSite() {
   if (!cfg.roboKey) { log('SITE: robo sem chave do painel. Pra ligar as vendas automaticas: node index.js --chave SUA_CHAVE'); return; }
   sincronizarCompradores();
   setInterval(sincronizarCompradores, 30000);
+  setTimeout(sincronizarMembros, 20000);
+  setInterval(sincronizarMembros, 3 * 60 * 1000);
   if (!modoPainel) { pingServidor(); setInterval(pingServidor, 60000); }
   log('SITE: conectado ao painel. Compras aprovadas sao liberadas sozinhas.');
 }
@@ -718,7 +771,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 10, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 11, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
