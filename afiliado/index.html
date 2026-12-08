@@ -48,6 +48,15 @@
   td.num { text-align: right; font-weight: 700; }
   .vazio { color: var(--sub); font-size: 14px; padding: 8px 0; }
   .sair { background: none; border: none; color: var(--sub); font: inherit; text-decoration: underline; cursor: pointer; display: block; margin: 18px auto 0; }
+  /* tela de login centralizada */
+  body.entrando main { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: 420px; }
+  body.entrando .topo { flex-direction: column; text-align: center; gap: 10px; margin-bottom: 22px; }
+  body.entrando .topo img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 40px rgba(198,244,50,.25); }
+  body.entrando .topo h1 { font-size: 28px; }
+  body.entrando .card { padding: 22px; border-radius: 22px; background: linear-gradient(180deg, #181822, #13131B); box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(198,244,50,.08); }
+  body.entrando #t-titulo { text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; margin-bottom: 4px; }
+  body.entrando .sub-login { display: block; }
+  .sub-login { display: none; text-align: center; color: var(--sub); font-size: 14px; margin: 0 0 6px; }
 </style>
 </head>
 <body>
@@ -61,6 +70,7 @@
   <section id="tela-entrar" hidden>
     <div class="card">
       <h2 id="t-titulo">Entrar</h2>
+      <p class="sub-login" id="t-sub">Acesse seu painel de vendas</p>
       <form id="f-entrar">
         <div id="so-cadastro" hidden>
           <label for="c-nome">Nome e sobrenome</label>
@@ -159,7 +169,8 @@
   function msg(id, t, ok) { var m = $(id); m.hidden = !t; m.textContent = t || ''; m.className = 'msg' + (ok ? ' ok' : ''); }
 
   function mostrarEntrar() {
-    $('tela-entrar').hidden = false; $('tela-painel').hidden = true;
+    $('tela-entrar').hidden = false; $('tela-painel').hidden = true; document.body.classList.add('entrando');
+    $('t-sub').textContent = modoCadastro ? 'Cadastre-se e comece a ganhar por venda' : 'Acesse seu painel de vendas';
     $('t-titulo').textContent = modoCadastro ? 'Virar afiliado' : 'Entrar';
     $('so-cadastro').hidden = $('so-cadastro2').hidden = !modoCadastro;
     $('b-entrar').textContent = modoCadastro ? 'Criar minha conta' : 'Entrar';
@@ -184,7 +195,7 @@
 
   function carregar() {
     api('af_dados').then(function (d) {
-      $('tela-entrar').hidden = true; $('tela-painel').hidden = false;
+      $('tela-entrar').hidden = true; $('tela-painel').hidden = false; document.body.classList.remove('entrando');
       $('p-nome').textContent = d.nome.split(' ')[0];
       $('k-saldo').textContent = brl(d.saldo);
       $('k-vendas').textContent = d.total_vendas;
