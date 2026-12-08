@@ -661,13 +661,25 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 8, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos } } });
+    await chamarServidor('robo_ping', { info: { versao: 9, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
       if (Array.isArray(c.origem)) mud.gruposOrigem = c.origem;
       if (typeof c.destino === 'string') mud.grupoDestino = c.destino;
-      if (c.tipos && typeof c.tipos === 'object') mud.tipos = c.tipos;
+      if (c.tipos && typeof c.tipos === 'object') {
+        const { ritmo, ...soTipos } = c.tipos;
+        mud.tipos = soTipos;
+        // ritmo de envio escolhido no painel: segundos entre envios e limite por hora
+        if (ritmo && typeof ritmo === 'object') {
+          const mn = Number(ritmo.min), mx = Number(ritmo.max), ph = Number(ritmo.porHora);
+          if (mn >= 1) mud.intervaloMinSegundos = mn;
+          if (mx >= 1) mud.intervaloMaxSegundos = Math.max(mn || 1, mx);
+          if (ph >= 1) mud.limitePorHora = ph;
+          const a = lerConfig();
+          if (a.intervaloMinSegundos !== mud.intervaloMinSegundos || a.limitePorHora !== mud.limitePorHora) log(`Ritmo de envio: 1 a cada ${Math.round(mud.intervaloMinSegundos)}-${Math.round(mud.intervaloMaxSegundos)}s, no maximo ${mud.limitePorHora} por hora.`);
+        }
+      }
       const antes = JSON.stringify(lerConfig().gruposOrigem) + lerConfig().grupoDestino;
       salvarConfig(mud);
       const depois = JSON.stringify(lerConfig().gruposOrigem) + lerConfig().grupoDestino;

@@ -303,6 +303,13 @@ input.inp:focus{border-color:#C6F432}
 <label><input type="checkbox" value="gif">GIF</label>
 <label><input type="checkbox" value="audio">Áudio</label>
 </div>
+<h3 style="margin-top:6px">Ritmo de envio</h3>
+<select class="inp" id="rb-ritmo" style="width:100%;max-width:420px;margin-bottom:10px">
+<option value="5-10-60">Rápido · 1 a cada 5–10 segundos</option>
+<option value="60-120-30">Normal · 1 a cada 1–2 minutos</option>
+<option value="120-240-20">Devagar · 1 a cada 2–4 minutos</option>
+<option value="300-600-8">Bem devagar · 1 a cada 5–10 minutos</option>
+</select>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn pri" id="rb-salvar" type="button">Salvar grupos</button><button class="btn" id="rb-atualizar" type="button">Atualizar lista</button><p id="rb-msg" class="ok" hidden>Salvo! O robô aplica em até 10 segundos.</p></div>
 </div>
 </div>
@@ -724,18 +731,22 @@ input.inp:focus{border-color:#C6F432}
       var tipos = atual.tipos || { figurinha: true, figurinhaAnimada: true, video: true, gif: true, audio: false };
       try { if (cf.robo_tipos) tipos = JSON.parse(cf.robo_tipos); } catch (e) {}
       document.querySelectorAll('#rb-tipos input').forEach(function (i) { i.checked = !!tipos[i.value]; });
+      var rt = tipos.ritmo || { min: 5, max: 10, porHora: 60 }, rv = rt.min + '-' + rt.max + '-' + rt.porHora;
+      if (!$('rb-ritmo').querySelector('option[value="' + rv + '"]')) $('rb-ritmo').insertAdjacentHTML('beforeend', '<option value="' + rv + '">Personalizado · 1 a cada ' + rt.min + '–' + rt.max + ' s</option>');
+      $('rb-ritmo').value = rv;
     }
     var lg = (info.log || []).slice().reverse();
     $('rb-log').innerHTML = lg.length ? lg.map(function (l) { return '<div><span>' + new Date(l.em).toLocaleTimeString('pt-BR') + '</span>' + esc(l.t) + '</div>'; }).join('') : '<div class="vazio">Sem atividade ainda</div>';
     clearTimeout(rbTimer); if (rbQrPendente || !online) rbTimer = setTimeout(carregar, 5000);
   }
   var rbTimer = null;
-  ['rb-origem', 'rb-destino', 'rb-tipos'].forEach(function (id) { $(id).addEventListener('change', function () { rbEditando = true; }); });
+  ['rb-origem', 'rb-destino', 'rb-tipos', 'rb-ritmo'].forEach(function (id) { $(id).addEventListener('change', function () { rbEditando = true; }); });
   $('rb-busca').addEventListener('input', function () { var e = rbEditando; rbEditando = false; if (dados) desenharRobo(); rbEditando = e; });
   $('rb-salvar').addEventListener('click', async function () {
     var origem = Array.prototype.map.call(document.querySelectorAll('input[name=rb-o]:checked'), function (i) { return i.value; });
     var d = document.querySelector('input[name=rb-d]:checked');
     var tipos = {}; document.querySelectorAll('#rb-tipos input').forEach(function (i) { tipos[i.value] = i.checked; });
+    var rp = $('rb-ritmo').value.split('-').map(Number); tipos.ritmo = { min: rp[0], max: rp[1], porHora: rp[2] };
     await api('admin_salvar', { robo_origem: JSON.stringify(origem), robo_destino: d ? d.value : '', robo_tipos: JSON.stringify(tipos) });
     rbEditando = false; $('rb-msg').hidden = false; setTimeout(function () { $('rb-msg').hidden = true; }, 3000);
     carregar();
