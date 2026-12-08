@@ -377,6 +377,17 @@ async function conectar(conta, aoAbrir) {
 
   sock.ev.on('creds.update', saveCreds);
   if (conta.enviar) {
+    // guarda o nome que aparece no WhatsApp de cada pessoa (pra conferir pelo nome no porteiro)
+    sock.ev.on('messages.upsert', ({ messages }) => {
+      for (const m of messages || []) {
+        if (!m.pushName) continue;
+        const ids = [m.key?.participant, m.key?.participantAlt, m.key?.participantPn, m.participant];
+        for (const p of m.messageStubParameters || []) { try { const o = JSON.parse(p); ids.push(o.id, o.phoneNumber, o.lid); } catch (_) { ids.push(p); } }
+        ids.filter(Boolean).forEach((id) => guardarNome(id, m.pushName));
+      }
+    });
+    sock.ev.on('contacts.upsert', (cs) => { for (const c of cs || []) { const n = c.notify || c.name || c.verifiedName; if (n) [c.id, c.lid, c.phoneNumber].filter(Boolean).forEach((id) => guardarNome(id, n)); } });
+    sock.ev.on('contacts.update', (cs) => { for (const c of cs || []) { const n = c.notify || c.name; if (n) [c.id, c.lid, c.phoneNumber].filter(Boolean).forEach((id) => guardarNome(id, n)); } });
     sock.ev.on('group.join-request', () => { setTimeout(() => rodarPorteiro(sock).catch(() => {}), 1500); });
   }
 
@@ -575,6 +586,27 @@ async function numeroDoPedido(sock, item) {
   return null;
 }
 
+const nomesVistos = new Map(); // jid/numero -> nome do WhatsApp
+function guardarNome(id, nome) {
+  const s = String(id); nomesVistos.set(s, nome);
+  if (s.includes('@s.whatsapp.net')) variantes(s.split('@')[0].split(':')[0]).forEach((v) => nomesVistos.set(v, nome));
+}
+function palavras(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 2);
+}
+// procura uma compra recente (ainda sem entrar no grupo) com o mesmo nome do WhatsApp
+function compraPeloNome(nomeWa) {
+  const w = palavras(nomeWa);
+  if (!w.length) return null;
+  const agora = Date.now();
+  const recentes = compradoresLista.filter((c) => !c.entrou_grupo && c.pago_em && agora - new Date(c.pago_em).getTime() < 48 * 3600000);
+  const casa = (c, n) => { const p = palavras(c.nome); return w.slice(0, n).every((x) => p.includes(x)); };
+  // nome + sobrenome iguais
+  if (w.length >= 2) { const a = recentes.filter((c) => casa(c, 2)); if (a.length === 1) return a[0]; }
+  // so o primeiro nome, se for o unico comprador recente com esse nome
+  const b = recentes.filter((c) => palavras(c.nome)[0] === w[0]);
+  return b.length === 1 ? b[0] : null;
+}
 const avisados = new Set();
 const pedidoDesde = new Map(); // quem pediu pra entrar e ainda nao tinha compra -> desde quando
 async function rodarPorteiro(sock) {
@@ -626,6 +658,12 @@ async function rodarPorteiro(sock) {
           await sock.groupRequestParticipantsUpdate(alvo, [quem], 'approve');
           log(`PORTEIRO: APROVADO ${numero} (comprou)`);
           chamarServidor('robo_marcar', { entraram: [compradorDe(numero) || numero] }).catch(() => {});
+        } else if (compraPeloNome(nomesVistos.get(quem) || nomesVistos.get(numero))) {
+          const c = compraPeloNome(nomesVistos.get(quem) || nomesVistos.get(numero));
+          await sock.groupRequestParticipantsUpdate(alvo, [quem], 'approve');
+          log(`PORTEIRO: APROVADO ${numero} pelo NOME ("${nomesVistos.get(quem) || nomesVistos.get(numero)}" = compra de ${c.nome}, que digitou o WhatsApp ${c.whatsapp})`);
+          c.entrou_grupo = true;
+          chamarServidor('robo_marcar', { entraram: [c.whatsapp] }).catch(() => {});
         } else if (cfg.recusarQuemNaoComprou) {
           // espera um pouco antes de recusar: o pagamento pode estar caindo agora
           if (!pedidoDesde.has(quem)) { pedidoDesde.set(quem, Date.now()); log(`PORTEIRO: ${numero} pediu pra entrar e ainda nao achei a compra. Esperando ate 20 min...`); }
@@ -696,6 +734,7 @@ async function sincronizarMembros() {
 // ---------- LIGACAO COM O SITE/PAINEL ----------
 const SERVIDOR_PADRAO = 'https://qnksxpzrzeniwpawgkvc.supabase.co/functions/v1/api';
 let compradoresServidor = new Set();
+let compradoresLista = [];
 let compradorPorVariante = new Map(); // variante do numero -> whatsapp como esta no pedido
 let faltaMarcar = new Set();           // whatsapp de compradores ainda sem 'entrou no grupo'
 let liberadosEnviados = new Set();
@@ -719,7 +758,7 @@ async function sincronizarCompradores() {
       if (!c.entrou_grupo) falta.add(c.whatsapp);
       if (!liberadosEnviados.has(c.id)) { novosIds.push(c.id); liberadosEnviados.add(c.id); log(`SITE: nova compra liberada -> ${c.nome} (${c.whatsapp})`); }
     }
-    compradoresServidor = novo; compradorPorVariante = mapa; faltaMarcar = falta;
+    compradoresServidor = novo; compradorPorVariante = mapa; faltaMarcar = falta; compradoresLista = r.compradores;
     if (novosIds.length) await chamarServidor('robo_marcar', { liberados: novosIds });
   } catch (err) {
     log('SITE: sem conexao com o servidor agora (' + (err?.message || err) + ')');
@@ -776,7 +815,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 12, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 13, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
