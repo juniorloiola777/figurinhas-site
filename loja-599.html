@@ -475,8 +475,12 @@ Pagamento seguro via Mercado Pago
   var DISP = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'celular' : 'computador';
   var ORIGEM = (function () {
     var p = new URLSearchParams(location.search);
+    var ua = navigator.userAgent || '';
+    // o navegador de dentro do app diz qual app e
+    var app = /Instagram/i.test(ua) ? 'instagram' : /musical_ly|Bytedance|TikTok|trill/i.test(ua) ? 'tiktok' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'facebook' : /Twitter/i.test(ua) ? 'twitter' : '';
     var utm = p.get('utm_source') || p.get('ref') || p.get('fbclid') && 'facebook' || p.get('igshid') && 'instagram';
-    return utm || (document.referrer ? new URL(document.referrer).hostname : 'direto');
+    if (utm === 'linktree') utm = app ? app + ' (bio)' : 'bio';
+    return utm || app || (document.referrer ? new URL(document.referrer).hostname : 'direto');
   })();
   var enviados = {};
   function evento(tipo, dados, uma) {
