@@ -41,7 +41,7 @@
     },
     {
       "source": "/bio",
-      "destination": "/?utm_source=linktree",
+      "destination": "https://figurinhasdesom.vercel.app/?utm_source=linktree",
       "permanent": false
     },
     {
