@@ -62,13 +62,19 @@
       "source": "/ver",
       "destination": "/?utm_source=linktree#figurinhas",
       "permanent": false
+    },
+    {
+      "source": "/promo",
+      "destination": "/?utm_source=promo",
+      "permanent": false
+    },
+    {
+      "source": "/index-450",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
-    {
-      "source": "/promo",
-      "destination": "/index-450"
-    },
     {
       "source": "/p/:codigo",
       "destination": "/p/"
