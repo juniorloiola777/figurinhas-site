@@ -797,7 +797,55 @@ function iniciarSite() {
   setTimeout(sincronizarMembros, 20000);
   setInterval(sincronizarMembros, 3 * 60 * 1000);
   if (!modoPainel) { pingServidor(); setInterval(pingServidor, 60000); }
+  setTimeout(rodarRecuperacao, 30000);
+  setInterval(rodarRecuperacao, 60000);
   log('SITE: conectado ao painel. Compras aprovadas sao liberadas sozinhas.');
+}
+
+// ---------- recuperacao: quem gerou o pedido e nao pagou em 5 min recebe uma mensagem ----------
+// Sai SO do WhatsApp 61 99411-9996 (o numero do Junior). Uma mensagem por pessoa, com intervalo entre elas.
+const NUMERO_RECUPERACAO = '94119996'; // ultimos 8 digitos de 61 99411-9996
+const LINK_RECUPERACAO = { '599': 'https://figurinhasvip.vercel.app/?abrir=checkout', '999': 'https://figurinhasdesom.vercel.app/?abrir=checkout' };
+let recuperando = false;
+function sockRecuperacao() {
+  for (const c of Object.values(contas)) {
+    const id = soDigitos(String(c?.sock?.user?.id || '').split(':')[0].split('@')[0]);
+    if (c?.sock && id.endsWith(NUMERO_RECUPERACAO)) return c.sock;
+  }
+  return null;
+}
+function textoRecuperacao(p) {
+  const nome = p.nome ? ' ' + p.nome : '';
+  return `Oi${nome}! Vi que você começou a compra do Pack de Figurinhas com Som e o pagamento ainda não caiu 😊\n\n` +
+    `Segue o link pra finalizar: ${LINK_RECUPERACAO[p.loja] || LINK_RECUPERACAO['599']}\n\n` +
+    `Coloca *nome e sobrenome*, seu e-mail e o *WhatsApp com DDD* (ex.: 31 98765-4321). Depois toca em "Ir para o pagamento" que o Pix aparece.\n` +
+    `Se não abrir pelo TikTok, toca nos ⋯ e escolhe "Abrir no navegador".`;
+}
+async function rodarRecuperacao() {
+  if (recuperando) return;
+  const sock = sockRecuperacao();
+  if (!sock) return;
+  recuperando = true;
+  try {
+    const r = await chamarServidor('robo_recuperar');
+    for (const p of (r && r.pedidos) || []) {
+      let d = soDigitos(p.whatsapp);
+      if (d.length === 10 || d.length === 11) d = '55' + d;
+      if (d.length < 12) { await chamarServidor('robo_recuperou', { ids: [p.id] }); continue; }
+      let jid = d + '@s.whatsapp.net';
+      try {
+        const [existe] = await sock.onWhatsApp(jid);
+        if (!existe?.exists) { log(`RECUPERACAO: ${p.nome} (${p.whatsapp}) nao tem WhatsApp, pulei`); await chamarServidor('robo_recuperou', { ids: [p.id], numeros: [d] }); continue; }
+        jid = existe.jid || jid;
+      } catch (_) { /* segue com o jid montado */ }
+      await chamarServidor('robo_recuperou', { ids: [p.id], numeros: [d] }); // marca antes, pra nunca mandar duas vezes
+      await sock.sendMessage(jid, { text: textoRecuperacao(p) });
+      log(`RECUPERACAO: mensagem enviada pra ${p.nome} (${p.whatsapp})`);
+      await esperar(20000 + Math.random() * 20000);
+    }
+  } catch (err) {
+    log('RECUPERACAO: erro (' + (err?.message || err) + ')');
+  } finally { recuperando = false; }
 }
 
 let porteiroTimer = null;
@@ -835,7 +883,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 14, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 15, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
