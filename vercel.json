@@ -66,6 +66,10 @@
   ],
   "rewrites": [
     {
+      "source": "/promo",
+      "destination": "/index-450"
+    },
+    {
       "source": "/p/:codigo",
       "destination": "/p/"
     },

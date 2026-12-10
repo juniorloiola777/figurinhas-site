@@ -468,8 +468,8 @@ Pagamento seguro via Mercado Pago
     } catch (e) { return 'anon-' + Date.now(); }
   }
   var SESSAO = sid();
-  var LOJA = window.FIG_LOJA === '999' ? '999' : '599';
-  var PRECO = LOJA === '999' ? 9.99 : 5.99;
+  var LOJA = window.FIG_LOJA === '999' || window.FIG_LOJA === '450' ? window.FIG_LOJA : '599';
+  var PRECO = LOJA === '999' ? 9.99 : LOJA === '450' ? 4.5 : 5.99;
   // afiliado: ?ref=codigo (ou /a/codigo). Vale por 30 dias, o ultimo link clicado ganha.
   var REF = (function () {
     try {
