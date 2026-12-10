@@ -538,20 +538,33 @@ Pagamento seguro via Mercado Pago
     return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
   }
   function valida() {
-    var okN = nome.value.trim().split(/\s+/).length >= 2;
-    var okE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+    // nada pode travar o Pix: nome e e-mail nao bloqueiam (o servidor corrige/contorna); so o WhatsApp e obrigatorio, pra entrar no grupo
+    var okN = nome.value.trim().length >= 2;
+    var okE = true;
+    var emailBom = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
     var dg = fone.value.replace(/\D/g, '');
-    var okF = dg.length === 10 || dg.length === 11;
+    // deixa seguir com qualquer numero de 10+ digitos; so avisa se nao parecer celular com DDD e 9
+    var okF = dg.length >= 10;
+    var perfeito = dg.length === 11 && /^[1-9][1-9]9/.test(dg);
     [[nome, okN], [email, okE], [fone, okF]].forEach(function (p) {
       p[0].style.borderColor = p[0].value ? (p[1] ? '#C6F432' : '#FF4FA3') : '#2A2A36';
     });
+    if (okF && !perfeito) fone.style.borderColor = '#FFB547';
+    var av = $('ck-fone-aviso');
+    if (!av) { av = document.createElement('span'); av.id = 'ck-fone-aviso'; av.style.cssText = 'display:block;font-size:12.5px;color:#FFB547;margin-top:6px'; fone.insertAdjacentElement('afterend', av); }
+    av.textContent = okF && !perfeito ? 'Confere se é seu WhatsApp com DDD e o 9, ex.: (31) 98765-4321' : '';
+    if (email.value && !emailBom) email.style.borderColor = '#FFB547';
     var ok = okN && okE && okF;
     var b = $('ck-ir');
     b.style.background = ok ? '#C6F432' : '#3A3A46'; b.style.color = ok ? '#0D0D12' : '#C9C9D4';
     b.classList.toggle('cta', ok);
-    return { ok: ok, msg: !okN ? 'Digite seu nome completo (nome e sobrenome).' : !okE ? 'Confira seu e-mail.' : 'Digite o WhatsApp com DDD.' };
+    return { ok: ok, msg: !okN ? 'Digite seu nome.' : !okE ? 'Confira seu e-mail.' : 'Digite o WhatsApp com DDD.' };
   }
-  fone.addEventListener('input', function () { fone.value = fmt(fone.value); valida(); });
+  fone.addEventListener('input', function () {
+    var d = fone.value.replace(/\D/g, '');
+    if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2); // tira o +55 se a pessoa colocou
+    fone.value = fmt(d); valida();
+  });
   nome.addEventListener('input', valida); email.addEventListener('input', valida);
 
   function mostra(qual) {
@@ -583,7 +596,12 @@ Pagamento seguro via Mercado Pago
   $('ck-dados').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = valida();
-    if (!v.ok) return erro(1, v.msg);
+    if (!v.ok) {
+      erro(1, v.msg);
+      var campo = v.msg.indexOf('nome') >= 0 ? nome : v.msg.indexOf('e-mail') >= 0 ? email : fone;
+      try { campo.scrollIntoView({ block: 'center' }); campo.focus(); } catch (x) {}
+      return;
+    }
     erro(1, '');
     var b = $('ck-ir'); b.disabled = true; b.style.opacity = .7;
     api('iniciar', { sessao: SESSAO, nome: nome.value, email: email.value, whatsapp: fone.value, ref: REF, loja: LOJA })
@@ -681,8 +699,8 @@ Pagamento seguro via Mercado Pago
   function aprovado(url) {
     comprou = true; grupoUrl = url || '#';
     try { localStorage.setItem('fig_grupo', grupoUrl); } catch (e) {}
-    mostraOk();
-    setTimeout(ofertaPasso, 1800);
+    // primeiro a oferta (na hora); o botao do grupo so aparece quando ela recusar 2x, comprar, ou o tempo acabar
+    if (!ofertaPasso()) mostraOk();
   }
   function mostraOk() {
     $('ok-link').href = grupoUrl;
@@ -694,14 +712,15 @@ Pagamento seguro via Mercado Pago
   // ----- oferta depois da compra: passo a passo por R$ 19,90 (entrega manual pelo WhatsApp do Junior) -----
   var WA_JUNIOR = '5561994119996';
   function ofertaPasso() {
-    var orig = pedido; if (!orig) return;
-    try { if (localStorage.getItem('fig_passo_' + orig)) return; localStorage.setItem('fig_passo_' + orig, '1'); } catch (e) {}
+    var orig = pedido; if (!orig) return false;
+    try { if (localStorage.getItem('fig_passo_' + orig)) return false; localStorage.setItem('fig_passo_' + orig, '1'); } catch (e) {}
     var css = 'position:fixed;inset:0;z-index:80;background:rgba(5,5,8,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto';
     var box = document.createElement('div'); box.id = 'passo'; box.style.cssText = css; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     var btn = 'width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:14px;border:0;background:#C6F432;color:#0D0D12;font:700 18px Inter,sans-serif;cursor:pointer;text-decoration:none';
     var lnk = 'background:none;border:0;color:#8E8E9C;font:600 14px Inter,sans-serif;min-height:44px;cursor:pointer';
     box.innerHTML = '<div style="width:100%;max-width:420px;background:#15151C;border:1.5px solid #C6F432;border-radius:22px;padding:24px 20px;box-sizing:border-box;color:#F4F4F6;font-family:Inter,sans-serif;text-align:center;display:flex;flex-direction:column;gap:14px">' +
       '<div id="ps-a" style="display:flex;flex-direction:column;gap:14px">' +
+        '<p style="margin:0;color:#C6F432;font-weight:700;font-size:15px">✅ Pagamento das figurinhas confirmado!</p>' +
         '<span style="align-self:center;padding:6px 12px;border-radius:999px;background:rgba(255,79,163,.15);color:#FF4FA3;font-weight:700;font-size:13px">🎁 Oferta só pra quem acabou de comprar</span>' +
         '<h2 style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:25px;line-height:1.18">Eu faturei só esse mês <span style="color:#C6F432">mais de R$ 3 mil</span>, sem aparecer e sem falar nada!</h2>' +
         '<p style="margin:0;color:#F4F4F6;font-size:16px;font-weight:600">Somente vendendo figurinha.</p>' +
@@ -733,6 +752,7 @@ Pagamento seguro via Mercado Pago
         '<h2 style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:26px">Pagamento confirmado! 🎉</h2>' +
         '<p style="margin:0;color:#B9B9C6;font-size:15px;line-height:1.5">Me chama no WhatsApp que eu te mando o passo a passo:</p>' +
         '<a id="ps-wa" target="_blank" rel="noopener" class="cta" style="' + btn + '">Receber no WhatsApp</a>' +
+        '<button type="button" id="ps-grupo" style="' + btn + ';background:transparent;color:#C6F432;border:2px solid #C6F432">Entrar no grupo VIP das figurinhas</button>' +
         '<p style="margin:0;color:#8E8E9C;font-size:13px">WhatsApp: (61) 99411-9996</p>' +
         '<button type="button" id="ps-ok" style="' + lnk + '">Voltar</button>' +
       '</div>' +
@@ -740,12 +760,14 @@ Pagamento seguro via Mercado Pago
     document.body.appendChild(box);
     var q = function (id) { return document.getElementById(id); };
     var novo = null, tm = null, relogio = null, preco = '2990';
-    var fechar = function () { clearInterval(tm); clearInterval(relogio); box.remove(); };
+    // fechar a oferta por qualquer caminho sempre libera a tela do grupo (quem pagou nunca fica sem acesso)
+    var fechar = function () { clearInterval(tm); clearInterval(relogio); if (box.parentNode) box.remove(); mostraOk(); };
+    var abrirGrupo = function () { if (grupoUrl && grupoUrl !== '#') { var w = window.open(grupoUrl, '_blank'); if (!w) location.href = grupoUrl; } };
     q('ps-fechar').onclick = fechar; q('ps-ok').onclick = fechar;
+    q('ps-grupo').onclick = function () { fechar(); abrirGrupo(); };
     // recusou o desconto tambem: fecha e ja abre o grupo VIP das figurinhas
     q('ps-nao2').onclick = function () {
-      fechar();
-      if (grupoUrl && grupoUrl !== '#') { var w = window.open(grupoUrl, '_blank'); if (!w) location.href = grupoUrl; }
+      fechar(); abrirGrupo();
     };
     // recusou os R$ 29,90: desconto de verdade por 5 min; acabou o tempo, o desconto some
     q('ps-nao').onclick = function () {
@@ -792,6 +814,7 @@ Pagamento seguro via Mercado Pago
       q('ps-copiar').textContent = 'Código copiado!';
       setTimeout(function () { q('ps-copiar').textContent = 'Copiar código Pix'; }, 2500);
     };
+    return true;
   }
 
   // volta pra quem ja tinha pedido aberto (ex.: fechou a aba durante o Pix)
