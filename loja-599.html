@@ -77,6 +77,9 @@ summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
+<div id="oferta-bar" hidden style="position: sticky; top: 0; z-index: 40; background: linear-gradient(90deg,#FF4FA3,#FF7A59); color: #fff; font: 700 14px Inter, sans-serif; text-align: center; padding: 9px 12px; letter-spacing: .1px">
+⏰ Oferta: de <s style="opacity:.8">R$ 9,99</s> por <b>R$ 5,99</b> · acaba em <span id="oferta-tempo" style="font-variant-numeric: tabular-nums; background: rgba(0,0,0,.22); padding: 1px 7px; border-radius: 6px">57:00</span>
+</div>
 
 <div class="m-root" style="background: #0D0D12; color: #F4F4F6; font-family: Inter, system-ui, sans-serif; min-height: 100vh">
 
@@ -265,7 +268,7 @@ summary::-webkit-details-marker{display:none}
 <span style="padding: 6px 14px; border-radius: 999px; background: #FF4FA3; color: #0D0D12; font-size: 13px; font-weight: 700">PACK VIP</span>
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">Menos que um salgado. Mais de 10 mil figurinhas.</h2>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; color: #C6F432; line-height: 1">R$ 5,99</span>
+<span class="oferta-de" style="font-family: Inter, sans-serif; font-size: 24px; color: #8E8E9C; text-decoration: line-through; margin-right: 10px">R$ 9,99</span><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; color: #C6F432; line-height: 1">R$ 5,99</span>
 <span style="font-size: 14px; color: #B9B9C6">pagamento único · +10 mil figurinhas · acesso pra sempre</span>
 </div>
 <a href="#comprar" data-abrir class="cta" style="display: flex; align-items: center; justify-content: center; width: 100%; min-height: 60px; border-radius: 14px; background: #C6F432; color: #0D0D12; font-weight: 700; font-size: 19px; text-decoration: none">Comprar agora</a>
@@ -597,6 +600,30 @@ Pagamento seguro via Mercado Pago
   }
   function fechar() { ck.hidden = true; document.body.style.overflow = ''; }
   document.querySelectorAll('[data-abrir]').forEach(function (a) { a.addEventListener('click', abrir); });
+  // ---------- oferta com tempo: 57 min por pessoa; acabou, o preco volta a R$ 9,99 ----------
+  (function () {
+    if (LOJA !== '599') return;
+    var DUR = 57 * 60 * 1000, fim;
+    try { fim = Number(localStorage.getItem('fig_oferta_fim')); if (!fim) { fim = Date.now() + DUR; localStorage.setItem('fig_oferta_fim', String(fim)); } } catch (e) { fim = Date.now() + DUR; }
+    var bar = $('oferta-bar'), tempo = $('oferta-tempo');
+    function encerrar() {
+      LOJA = '999'; PRECO = 9.99;
+      if (bar) bar.hidden = true;
+      document.querySelectorAll('.oferta-de').forEach(function (e) { e.style.display = 'none'; });
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.nodeValue.indexOf('5,99') !== -1) n.nodeValue = n.nodeValue.replace(/5,99/g, '9,99');
+      document.title = document.title.replace('5,99', '9,99');
+    }
+    function tick() {
+      var r = fim - Date.now();
+      if (r <= 0) { encerrar(); return; }
+      var m = Math.floor(r / 60000), sg = Math.floor(r / 1000) % 60;
+      tempo.textContent = (m < 10 ? '0' : '') + m + ':' + (sg < 10 ? '0' : '') + sg;
+      setTimeout(tick, 1000);
+    }
+    if (fim - Date.now() <= 0) encerrar(); else { bar.hidden = false; tick(); }
+  })();
+
   try { if (new URLSearchParams(location.search).get('abrir') === 'checkout') setTimeout(abrir, 600); } catch (e) {}
   $('ck-fechar').addEventListener('click', fechar);
   ck.addEventListener('click', function (e) { if (e.target === ck) fechar(); });
