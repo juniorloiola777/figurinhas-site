@@ -750,12 +750,116 @@ Pagamento seguro via Mercado Pago
     comprou = true; grupoUrl = url || '#';
     try { localStorage.setItem('fig_grupo', grupoUrl); } catch (e) {}
     mostraOk();
+    setTimeout(ofertaPasso, 1800);
   }
   function mostraOk() {
     $('ok-link').href = grupoUrl;
     var f = ''; try { f = localStorage.getItem('fig_fone') || fone.value; } catch (e) { f = fone.value; }
     $('ok-num').textContent = f;
     ck.hidden = false; mostra('ok');
+  }
+
+  // ----- oferta depois da compra: passo a passo por R$ 19,90 (entrega manual pelo WhatsApp do Junior) -----
+  var WA_JUNIOR = '5561994119996';
+  function ofertaPasso() {
+    var orig = pedido; if (!orig) return;
+    try { if (localStorage.getItem('fig_passo_' + orig)) return; localStorage.setItem('fig_passo_' + orig, '1'); } catch (e) {}
+    var css = 'position:fixed;inset:0;z-index:80;background:rgba(5,5,8,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto';
+    var box = document.createElement('div'); box.id = 'passo'; box.style.cssText = css; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var btn = 'width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:14px;border:0;background:#C6F432;color:#0D0D12;font:700 18px Inter,sans-serif;cursor:pointer;text-decoration:none';
+    var lnk = 'background:none;border:0;color:#8E8E9C;font:600 14px Inter,sans-serif;min-height:44px;cursor:pointer';
+    box.innerHTML = '<div style="width:100%;max-width:420px;background:#15151C;border:1.5px solid #C6F432;border-radius:22px;padding:24px 20px;box-sizing:border-box;color:#F4F4F6;font-family:Inter,sans-serif;text-align:center;display:flex;flex-direction:column;gap:14px">' +
+      '<div id="ps-a" style="display:flex;flex-direction:column;gap:14px">' +
+        '<span style="align-self:center;padding:6px 12px;border-radius:999px;background:rgba(255,79,163,.15);color:#FF4FA3;font-weight:700;font-size:13px">🎁 Oferta só pra quem acabou de comprar</span>' +
+        '<h2 style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:25px;line-height:1.18">Eu faturei só esse mês <span style="color:#C6F432">mais de R$ 3 mil</span>, sem aparecer e sem falar nada!</h2>' +
+        '<p style="margin:0;color:#F4F4F6;font-size:16px;font-weight:600">Somente vendendo figurinha.</p>' +
+        '<p style="margin:0;color:#B9B9C6;font-size:15px;line-height:1.5">O que acha de fazer uma renda extra? Te mando <b style="color:#F4F4F6">todo o passo a passo</b> pra você fazer sua primeira venda!</p>' +
+        '<p id="ps-preco" style="margin:0;color:#B9B9C6;font-size:15px">Por apenas <b style="color:#C6F432;font-size:24px">R$ 29,90</b></p>' +
+        '<button type="button" id="ps-sim" class="cta" style="' + btn + '">Acesse já</button>' +
+        '<p id="ps-err" style="margin:0;color:#FF4FA3;font-size:14px" hidden></p>' +
+        '<button type="button" id="ps-nao" style="' + lnk + '">Não, obrigado</button>' +
+      '</div>' +
+      '<div id="ps-d" hidden style="display:flex;flex-direction:column;gap:14px">' +
+        '<div style="background:#E5132A;color:#fff;border-radius:14px;padding:12px 10px;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;box-shadow:0 0 24px rgba(229,19,42,.45)"><div style="font-size:28px;letter-spacing:.5px">🔥 DESCONTAÇO 🔥</div><div style="font-size:19px;margin-top:2px">de <s style="opacity:.8">R$ 29,90</s> por R$ 19,90</div></div>' +
+        '<h2 style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:26px;line-height:1.15">Chegou a hora de você ter sua <span style="color:#C6F432">renda extra</span></h2>' +
+
+        '<p style="margin:0;color:#F4F4F6;font-size:15px;font-weight:600">Esse desconto dura <b id="ps-tempo" style="color:#FF4FA3;font-variant-numeric:tabular-nums">5:00</b>, não perca!</p>' +
+        '<button type="button" id="ps-sim2" class="cta" style="' + btn + '">Quero por R$ 19,90</button>' +
+        '<p id="ps-err2" style="margin:0;color:#FF4FA3;font-size:14px" hidden></p>' +
+        '<button type="button" id="ps-nao2" style="' + lnk + '">Não, obrigado</button>' +
+      '</div>' +
+      '<div id="ps-b" hidden style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
+        '<h2 id="ps-tit" style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:24px">Pague no Pix</h2>' +
+        '<p id="ps-carr" style="margin:0;color:#B9B9C6">Gerando o Pix...</p>' +
+        '<img id="ps-qr" alt="QR Code do Pix" hidden style="width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box">' +
+        '<input id="ps-cod" readonly hidden style="width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1.5px solid #2A2A36;background:#0D0D12;color:#F4F4F6;padding:0 12px;font:14px Inter,sans-serif">' +
+        '<button type="button" id="ps-copiar" hidden style="' + btn + '">Copiar código Pix</button>' +
+        '<p style="margin:0;color:#8E8E9C;font-size:13px">Depois de pagar, esta tela atualiza sozinha.</p>' +
+        '<button type="button" id="ps-fechar" style="' + lnk + '">Fechar</button>' +
+      '</div>' +
+      '<div id="ps-c" hidden style="display:flex;flex-direction:column;gap:14px">' +
+        '<h2 style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:26px">Pagamento confirmado! 🎉</h2>' +
+        '<p style="margin:0;color:#B9B9C6;font-size:15px;line-height:1.5">Me chama no WhatsApp que eu te mando o passo a passo:</p>' +
+        '<a id="ps-wa" target="_blank" rel="noopener" class="cta" style="' + btn + '">Receber no WhatsApp</a>' +
+        '<p style="margin:0;color:#8E8E9C;font-size:13px">WhatsApp: (61) 99411-9996</p>' +
+        '<button type="button" id="ps-ok" style="' + lnk + '">Voltar</button>' +
+      '</div>' +
+    '</div>';
+    document.body.appendChild(box);
+    var q = function (id) { return document.getElementById(id); };
+    var novo = null, tm = null, relogio = null, preco = '2990';
+    var fechar = function () { clearInterval(tm); clearInterval(relogio); box.remove(); };
+    q('ps-fechar').onclick = fechar; q('ps-ok').onclick = fechar;
+    // recusou o desconto tambem: fecha e ja abre o grupo VIP das figurinhas
+    q('ps-nao2').onclick = function () {
+      fechar();
+      if (grupoUrl && grupoUrl !== '#') { var w = window.open(grupoUrl, '_blank'); if (!w) location.href = grupoUrl; }
+    };
+    // recusou os R$ 29,90: desconto de verdade por 5 min; acabou o tempo, o desconto some
+    q('ps-nao').onclick = function () {
+      q('ps-a').hidden = true; q('ps-d').hidden = false;
+      var fim = Date.now() + 5 * 60 * 1000;
+      var tic = function () {
+        var r = Math.max(0, fim - Date.now()), m = Math.floor(r / 60000), sg = Math.floor(r % 60000 / 1000);
+        q('ps-tempo').textContent = m + ':' + (sg < 10 ? '0' : '') + sg;
+        if (r <= 0) { clearInterval(relogio); if (!q('ps-d').hidden) fechar(); }
+      };
+      tic(); relogio = setInterval(tic, 1000);
+    };
+    var pronto = function () {
+      clearInterval(tm);
+      q('ps-a').hidden = true; q('ps-d').hidden = true; q('ps-b').hidden = true; q('ps-c').hidden = false;
+      q('ps-wa').href = 'https://wa.me/' + WA_JUNIOR + '?text=' + encodeURIComponent('Oi! Comprei o passo a passo pra vender figurinha. Meu nome: ' + (nome.value || ''));
+    };
+    var comprar = function (b, errId, tela) {
+      b.disabled = true; b.style.opacity = .7; q(errId).hidden = true;
+      q('ps-tit').textContent = 'Pague R$ ' + (preco === '1990' ? '19,90' : '29,90') + ' no Pix';
+      api('passo_iniciar', { pedido: orig, preco: preco }).then(function (r) {
+        novo = r.pedido;
+        if (r.status === 'aprovado') return pronto();
+        clearInterval(relogio);
+        q(tela).hidden = true; q('ps-b').hidden = false;
+        return api('pagar_pix', { pedido: novo }).then(function (p) {
+          q('ps-carr').hidden = true;
+          if (p.qr_base64) { q('ps-qr').src = 'data:image/png;base64,' + p.qr_base64; q('ps-qr').hidden = false; }
+          q('ps-cod').value = p.copia_cola || ''; q('ps-cod').hidden = false; q('ps-copiar').hidden = false;
+          tm = setInterval(function () {
+            api('status', { pedido: novo }).then(function (s) { if (s.status === 'aprovado') pronto(); }).catch(function () {});
+          }, 4000);
+        });
+      }).catch(function (err) {
+        q(tela).hidden = false; q('ps-b').hidden = true;
+        b.disabled = false; b.style.opacity = 1; q(errId).textContent = 'Não deu certo agora: ' + err.message + '. Tente de novo.'; q(errId).hidden = false;
+      });
+    };
+    q('ps-sim').onclick = function () { preco = '2990'; comprar(q('ps-sim'), 'ps-err', 'ps-a'); };
+    q('ps-sim2').onclick = function () { preco = '1990'; comprar(q('ps-sim2'), 'ps-err2', 'ps-d'); };
+    q('ps-copiar').onclick = function () {
+      var t = q('ps-cod').value;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () { q('ps-cod').select(); document.execCommand('copy'); });
+      q('ps-copiar').textContent = 'Código copiado!';
+      setTimeout(function () { q('ps-copiar').textContent = 'Copiar código Pix'; }, 2500);
+    };
   }
 
   // volta pra quem ja tinha pedido aberto (ex.: fechou a aba durante o Pix)
