@@ -565,16 +565,21 @@ Pagamento seguro via Mercado Pago
     var okN = nome.value.trim().split(/\s+/).length >= 2;
     var okE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
     var dg = fone.value.replace(/\D/g, '');
-    // celular com DDD: 11 digitos, DDD valido e comecando com 9
-    var okF = dg.length === 11 && /^[1-9][1-9]9/.test(dg);
+    // deixa seguir com qualquer numero de 10+ digitos; so avisa se nao parecer celular com DDD e 9
+    var okF = dg.length >= 10;
+    var perfeito = dg.length === 11 && /^[1-9][1-9]9/.test(dg);
     [[nome, okN], [email, okE], [fone, okF]].forEach(function (p) {
       p[0].style.borderColor = p[0].value ? (p[1] ? '#C6F432' : '#FF4FA3') : '#2A2A36';
     });
+    if (okF && !perfeito) fone.style.borderColor = '#FFB547';
+    var av = $('ck-fone-aviso');
+    if (!av) { av = document.createElement('span'); av.id = 'ck-fone-aviso'; av.style.cssText = 'display:block;font-size:12.5px;color:#FFB547;margin-top:6px'; fone.insertAdjacentElement('afterend', av); }
+    av.textContent = okF && !perfeito ? 'Confere se é seu WhatsApp com DDD e o 9, ex.: (31) 98765-4321' : '';
     var ok = okN && okE && okF;
     var b = $('ck-ir');
     b.style.background = ok ? '#C6F432' : '#3A3A46'; b.style.color = ok ? '#0D0D12' : '#C9C9D4';
     b.classList.toggle('cta', ok);
-    return { ok: ok, msg: !okN ? 'Digite seu nome completo (nome e sobrenome).' : !okE ? 'Confira seu e-mail.' : 'Digite seu WhatsApp com DDD e o 9 na frente, ex.: (31) 98765-4321.' };
+    return { ok: ok, msg: !okN ? 'Digite seu nome completo (nome e sobrenome).' : !okE ? 'Confira seu e-mail.' : 'Digite seu WhatsApp com DDD, ex.: (31) 98765-4321.' };
   }
   fone.addEventListener('input', function () {
     var d = fone.value.replace(/\D/g, '');
