@@ -815,11 +815,8 @@ function sockRecuperacao() {
   return null;
 }
 function textoRecuperacao(p) {
-  const nome = p.nome ? ' ' + p.nome : '';
-  return `Oi${nome}! Vi que você começou a compra do Pack de Figurinhas com Som e o pagamento ainda não caiu 😊\n\n` +
-    `Segue o link pra finalizar: ${LINK_RECUPERACAO[p.loja] || LINK_RECUPERACAO['599']}\n\n` +
-    `Coloca *nome e sobrenome*, seu e-mail e o *WhatsApp com DDD* (ex.: 31 98765-4321). Depois toca em "Ir para o pagamento" que o Pix aparece.\n` +
-    `Se não abrir pelo TikTok, toca nos ⋯ e escolhe "Abrir no navegador".`;
+  const nome = p.nome ? ' ' + p.nome.charAt(0).toUpperCase() + p.nome.slice(1).toLowerCase() : '';
+  return `Oi${nome}! Vi que você se interessou pelo Pack das Melhores Figurinhas com Áudio 😄 Ficou alguma dúvida?`;
 }
 async function rodarRecuperacao() {
   if (recuperando) return;
@@ -883,7 +880,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 15, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 16, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
