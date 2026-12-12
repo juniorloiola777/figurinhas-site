@@ -758,7 +758,7 @@ Pagamento seguro via Mercado Pago
     comprou = true; grupoUrl = url || '#';
     try { localStorage.setItem('fig_grupo', grupoUrl); } catch (e) {}
     // primeiro a oferta (na hora); o botao do grupo so aparece quando ela recusar 2x, comprar, ou o tempo acabar
-    if (!ofertaPasso()) mostraOk();
+    mostraOk(); // oferta do passo a passo desligada (12/12): o botao do grupo aparece direto
   }
   function mostraOk() {
     $('ok-link').href = grupoUrl;
