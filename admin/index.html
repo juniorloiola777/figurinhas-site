@@ -668,7 +668,7 @@ input.inp:focus{border-color:#C6F432}
       var g = p.status !== 'aprovado' ? '-' : p.entrou_grupo ? '✅ Sim' : 'Ainda não <button class="btn" style="min-height:30px;padding:0 8px;font-size:12px" data-entrou="' + p.id + '">Marcar</button>';
       var org = p.afiliado_id ? '<span class="org af">🤝 ' + esc(nomeAfiliado(p.afiliado_id)) + '</span>' : '<span class="org eu">Eu</span>';
       var luc = p.status === 'aprovado' ? brl(Number(p.valor || 0) - Number(p.comissao || 0)) : '-';
-      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + org + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + '</td><td class="num" style="color:#C6F432;font-weight:700">' + luc + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + g + '</td></tr>';
+      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + org + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + (p.orderbump ? '<br><span title="Comprou o Robozinho de figurinha" style="font-size:11px;color:#FF4FA3;font-weight:700">🤖 Robozinho</span>' : '') + '</td><td class="num" style="color:#C6F432;font-weight:700">' + luc + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + g + '</td></tr>';
     }).join('') : '<tr><td colspan="10" class="vazio">Nenhuma venda no período ainda</td></tr>';
 
     var limite = Date.now() - 10 * 60 * 1000;
