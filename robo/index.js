@@ -395,6 +395,16 @@ async function conectar(conta, aoAbrir) {
   const aoAbrirPendente = aoAbrir;
 
   sock.ev.on('creds.update', saveCreds);
+  // anota com quem o dono do numero ja conversou (mensagem dele, nao do robo) pra nao mandar aviso automatico em cima
+  const anotarConversa = (msgs) => {
+    for (const m of msgs || []) {
+      const jid = String(m?.key?.remoteJid || '');
+      if (!m?.key?.fromMe || !jid.endsWith('@s.whatsapp.net') || enviadasPeloRobo.has(m.key.id)) continue;
+      marcarConversado(jid);
+    }
+  };
+  sock.ev.on('messages.upsert', ({ messages }) => anotarConversa(messages));
+  sock.ev.on('messaging-history.set', ({ messages }) => anotarConversa(messages));
   if (conta.enviar) {
     // guarda o nome que aparece no WhatsApp de cada pessoa (pra conferir pelo nome no porteiro)
     sock.ev.on('messages.upsert', ({ messages }) => {
@@ -799,6 +809,8 @@ function iniciarSite() {
   if (!modoPainel) { pingServidor(); setInterval(pingServidor, 60000); }
   setTimeout(rodarRecuperacao, 30000);
   setInterval(rodarRecuperacao, 60000);
+  setTimeout(rodarAvisoGrupo, 45000);
+  setInterval(rodarAvisoGrupo, 60000);
   log('SITE: conectado ao painel. Compras aprovadas sao liberadas sozinhas.');
 }
 
@@ -836,13 +848,61 @@ async function rodarRecuperacao() {
         jid = existe.jid || jid;
       } catch (_) { /* segue com o jid montado */ }
       await chamarServidor('robo_recuperou', { ids: [p.id], numeros: [d] }); // marca antes, pra nunca mandar duas vezes
-      await sock.sendMessage(jid, { text: textoRecuperacao(p) });
+      if (conversados.has(d.slice(-8))) { log(`RECUPERACAO: ${p.nome} (${p.whatsapp}) ja conversou com voce, nao mandei`); continue; }
+      await enviarDoRobo(sock, jid, { text: textoRecuperacao(p) });
       log(`RECUPERACAO: mensagem enviada pra ${p.nome} (${p.whatsapp})`);
       await esperar(20000 + Math.random() * 20000);
     }
   } catch (err) {
     log('RECUPERACAO: erro (' + (err?.message || err) + ')');
   } finally { recuperando = false; }
+}
+
+// ---------- aviso do grupo: pagou e em 5 min nao entrou -> manda o link (uma vez), do 61 99411-9996 ----------
+const enviadasPeloRobo = new Set(); // ids das mensagens que o proprio robo mandou
+const ARQ_CONVERSAS = path.join(__dirname, 'conversados.json');
+let conversados = new Set();
+try { conversados = new Set(JSON.parse(fs.readFileSync(ARQ_CONVERSAS, 'utf8'))); } catch (_) {}
+function marcarConversado(jid) {
+  const fim = soDigitos(jid.split('@')[0].split(':')[0]).slice(-8);
+  if (!fim || conversados.has(fim)) return;
+  conversados.add(fim);
+  try { fs.writeFileSync(ARQ_CONVERSAS, JSON.stringify([...conversados])); } catch (_) {}
+}
+async function enviarDoRobo(sock, jid, conteudo) {
+  const r = await sock.sendMessage(jid, conteudo);
+  if (r?.key?.id) enviadasPeloRobo.add(r.key.id);
+  return r;
+}
+let avisando = false;
+async function rodarAvisoGrupo() {
+  if (avisando) return;
+  const sock = sockRecuperacao();
+  if (!sock) return;
+  avisando = true;
+  try {
+    const r = await chamarServidor('robo_avisar_grupo');
+    const link = r && r.grupo_url;
+    if (!link) return;
+    for (const p of (r && r.pedidos) || []) {
+      let d = soDigitos(p.whatsapp);
+      if (d.length === 10 || d.length === 11) d = '55' + d;
+      await chamarServidor('robo_avisou', { ids: [p.id] }); // marca antes, pra nunca mandar duas vezes
+      if (conversados.has(d.slice(-8))) { log(`AVISO GRUPO: ${p.nome} (${p.whatsapp}) ja conversou com voce, nao mandei`); continue; }
+      let jid = d + '@s.whatsapp.net';
+      try {
+        const [existe] = await sock.onWhatsApp(jid);
+        if (!existe?.exists) { log(`AVISO GRUPO: ${p.nome} (${p.whatsapp}) nao tem WhatsApp, pulei`); continue; }
+        jid = existe.jid || jid;
+      } catch (_) {}
+      const nome = p.nome ? ' ' + p.nome.charAt(0).toUpperCase() + p.nome.slice(1).toLowerCase() : '';
+      await enviarDoRobo(sock, jid, { text: `Oi${nome}! Notei que você fez o pagamento do Pack de Figurinhas com Áudio, mas ainda não entrou no grupo 😊\n\nToca aqui pra acessar: ${link}\n\nSe pedir aprovação, é só aguardar que libera rapidinho!` });
+      log(`AVISO GRUPO: link enviado pra ${p.nome} (${p.whatsapp})`);
+      await esperar(20000 + Math.random() * 20000);
+    }
+  } catch (err) {
+    log('AVISO GRUPO: erro (' + (err?.message || err) + ')');
+  } finally { avisando = false; }
 }
 
 let porteiroTimer = null;
@@ -880,7 +940,7 @@ function pingAgora() {
 async function sincronizarPainel() {
   try {
     const atual = lerConfig();
-    await chamarServidor('robo_ping', { info: { versao: 16, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
+    await chamarServidor('robo_ping', { info: { versao: 17, amostra: amostraFigSom, contas: estado.contas, grupos: estado.grupos, log: estado.log.slice(-40), comando_feito: ultimoComando, config: { origem: atual.gruposOrigem, destino: atual.grupoDestino, tipos: atual.tipos, ritmo: { min: atual.intervaloMinSegundos, max: atual.intervaloMaxSegundos, porHora: atual.limitePorHora }, fila: fila.length } } });
     const c = await chamarServidor('robo_config');
     if (c) {
       const mud = {};
