@@ -71,13 +71,13 @@
     <div class="card">
       <h2 id="t-titulo">Entrar</h2>
       <p class="sub-login" id="t-sub">Acesse seu painel de vendas</p>
-      <form id="f-entrar">
+      <form id="f-entrar" novalidate>
         <div id="so-cadastro" hidden>
           <label for="c-nome">Nome e sobrenome</label>
           <input id="c-nome" autocomplete="name">
         </div>
-        <label for="c-fone" id="l-fone">E-mail</label>
-        <input id="c-fone" type="email" autocomplete="email" autocapitalize="off">
+        <label for="c-fone" id="l-fone">E-mail ou @</label>
+        <input id="c-fone" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
         <label for="c-senha">Senha</label>
         <input id="c-senha" type="password" autocomplete="current-password">
         <div id="so-cadastro2" hidden>
@@ -175,8 +175,8 @@
     $('so-cadastro').hidden = $('so-cadastro2').hidden = !modoCadastro;
     $('b-entrar').textContent = modoCadastro ? 'Criar minha conta' : 'Entrar';
     $('c-senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
-    $('l-fone').textContent = modoCadastro ? 'Seu WhatsApp' : 'E-mail';
-    $('c-fone').type = modoCadastro ? 'tel' : 'email';
+    $('l-fone').textContent = modoCadastro ? 'Seu WhatsApp' : 'E-mail ou @';
+    $('c-fone').type = modoCadastro ? 'tel' : 'text';
     $('c-fone').autocomplete = modoCadastro ? 'tel' : 'email';
     $('troca').innerHTML = modoCadastro ? 'Já tem conta? <a id="ir-cadastro">Entrar</a>' : 'Ainda não é afiliado? <a id="ir-cadastro">Criar minha conta</a>';
     $('ir-cadastro').onclick = function () { modoCadastro = !modoCadastro; msg('m-entrar', ''); mostrarEntrar(); };
