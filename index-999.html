@@ -359,6 +359,10 @@ summary::-webkit-details-marker{display:none}
 <input class="inp" id="ck-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 91234-5678" required>
 <span style="font-size: 12px; color: #8E8E9C">Só esse número vai conseguir entrar no grupo VIP.</span>
 </div>
+<label id="ck-bump" class="ck-row" for="ck-bump-sim" style="animation-delay: .28s; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; border: 2px dashed #FF4FA3; background: rgba(255,79,163,.08); cursor: pointer">
+<input type="checkbox" id="ck-bump-sim" style="width: 24px; height: 24px; margin: 2px 0 0; accent-color: #C6F432; flex: 0 0 24px">
+<span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 15px; color: #F4F4F6">🤖 Robozinho de figurinha <span style="color: #C6F432">+ R$ 1,99</span></b><span style="font-size: 13px; color: #B9B9C6; line-height: 1.45">Cria a figurinha que você quiser! Manda teu vídeo ou foto no WhatsApp e recebe tua figurinha pronta.</span></span>
+</label>
 <p id="ck-erro1" class="ck-err" role="alert" hidden></p>
 <div class="ck-row" style="animation-delay: .3s; display: flex; flex-direction: column; gap: 12px">
 <button type="submit" id="ck-ir" style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border-radius: 14px; border: 0; background: #3A3A46; color: #C9C9D4; font: 700 18px Inter, sans-serif; cursor: pointer">Ir para o pagamento
@@ -662,7 +666,9 @@ Pagamento seguro via Mercado Pago
     }
     erro(1, '');
     var b = $('ck-ir'); b.disabled = true; b.style.opacity = .7;
-    api('iniciar', { sessao: SESSAO, nome: nome.value, email: email.value, whatsapp: fone.value, ref: REF, loja: LOJA })
+    try { localStorage.setItem('fig_bump', comBump() ? '1' : '0'); } catch (e) {}
+    atualizaPrecos();
+    api('iniciar', { sessao: SESSAO, nome: nome.value, email: email.value, whatsapp: fone.value, ref: REF, loja: LOJA, bump: comBump() })
       .then(function (r) {
         pedido = r.pedido;
         try { localStorage.setItem('fig_pedido', pedido); localStorage.setItem('fig_fone', fone.value); } catch (e) {}
@@ -729,9 +735,9 @@ Pagamento seguro via Mercado Pago
       if (!key) { erro(2, 'Pagamento com cartão indisponível no momento. Use o Pix.'); return; }
       var mp = new MercadoPago(key, { locale: 'pt-BR' });
       mp.bricks().create('cardPayment', 'brick', {
-        initialization: { amount: PRECO, payer: { email: email.value.trim() } },
+        initialization: { amount: precoTotal(), payer: { email: email.value.trim() } },
         customization: {
-          visual: { style: { theme: 'dark', customVariables: { baseColor: '#C6F432', formBackgroundColor: '#15151C', inputBackgroundColor: '#0D0D12' } }, texts: { formSubmit: 'Pagar R$ ' + PRECO.toFixed(2).replace('.', ',') } },
+          visual: { style: { theme: 'dark', customVariables: { baseColor: '#C6F432', formBackgroundColor: '#15151C', inputBackgroundColor: '#0D0D12' } }, texts: { formSubmit: 'Pagar ' + reais(precoTotal()) } },
           paymentMethods: { maxInstallments: 1, minInstallments: 1, types: { excluded: ['debit_card'] } },
         },
         callbacks: {
@@ -760,11 +766,33 @@ Pagamento seguro via Mercado Pago
     // primeiro a oferta (na hora); o botao do grupo so aparece quando ela recusar 2x, comprar, ou o tempo acabar
     mostraOk(); // oferta do passo a passo desligada (12/12): o botao do grupo aparece direto
   }
+  // ----- order bump: robozinho de figurinha (+ R$ 1,99), entrega manual pelo WhatsApp do Junior -----
+  var BUMP_VALOR = 1.99;
+  function comBump() { var c = $('ck-bump-sim'); return !!(c && c.checked); }
+  function precoTotal() { return Math.round((PRECO + (comBump() ? BUMP_VALOR : 0)) * 100) / 100; }
+  function reais(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function atualizaPrecos() {
+    var t = reais(precoTotal());
+    var p = document.querySelector('#op-pix span:last-child'); if (p) p.textContent = t + ' · na hora';
+    var c = document.querySelector('#op-cartao span:last-child'); if (c) c.textContent = t + ' · 1x';
+  }
+  if ($('ck-bump-sim')) $('ck-bump-sim').addEventListener('change', function () { if (!pedido) atualizaPrecos(); });
+  function blocoBump() {
+    var tem = false; try { tem = localStorage.getItem('fig_bump') === '1'; } catch (e) {}
+    if (!tem || $('ok-bump')) return;
+    var d = document.createElement('div'); d.id = 'ok-bump';
+    d.style.cssText = 'width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:2px dashed #FF4FA3;background:rgba(255,79,163,.08);display:flex;flex-direction:column;gap:10px;text-align:center';
+    var msg = encodeURIComponent('Oi! Comprei o Robozinho de figurinha. Vou mandar meu vídeo/foto pra virar figurinha 😄');
+    d.innerHTML = '<b style="font-size:15px">🤖 Teu Robozinho de figurinha</b><span style="font-size:13px;color:#B9B9C6;line-height:1.45">Manda teu vídeo ou foto no WhatsApp que tua figurinha chega pronta.</span>' +
+      '<a href="https://wa.me/5561994119996?text=' + msg + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:#25D366;color:#0D0D12;font-weight:700;font-size:16px;text-decoration:none">Mandar meu vídeo no WhatsApp</a>';
+    var link = $('ok-link'); if (link && link.parentNode) link.parentNode.insertBefore(d, link.nextSibling);
+  }
   function mostraOk() {
     $('ok-link').href = grupoUrl;
     var f = ''; try { f = localStorage.getItem('fig_fone') || fone.value; } catch (e) { f = fone.value; }
     $('ok-num').textContent = f;
     ck.hidden = false; mostra('ok');
+    // blocoBump(); // desligado: o Robozinho e atendido pelo grupo VIP
   }
 
   // ----- oferta depois da compra: passo a passo por R$ 19,90 (entrega manual pelo WhatsApp do Junior) -----
