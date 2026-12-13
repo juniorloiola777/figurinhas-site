@@ -424,8 +424,9 @@ input.inp:focus{border-color:#C6F432}
 
   async function carregar() {
     try {
-      dados = await api('admin_dados', intervalo());
-      await carregarAfiliados();
+      // busca vendas e afiliados ao mesmo tempo
+      var r = await Promise.all([api('admin_dados', intervalo()), carregarAfiliados()]);
+      dados = r[0];
       desenhar();
       $('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } catch (e) {
