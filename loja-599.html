@@ -645,13 +645,33 @@ Pagamento seguro via Mercado Pago
     api('pagar_pix', { pedido: pedido })
       .then(function (r) {
         pixGerado = true;
-        $('pix-qr').src = 'data:image/png;base64,' + r.qr_base64;
+        if (r.manual) pixManual(r);
+        else $('pix-qr').src = 'data:image/png;base64,' + r.qr_base64;
         $('ck-pix').value = r.copia_cola;
         $('pix-carregando').hidden = true; $('pix-pronto').hidden = false;
         evento('gerou_pix', {});
         acompanhar();
       })
       .catch(function (err) { $('pix-carregando').hidden = true; erro(2, 'Não consegui gerar o Pix: ' + err.message); });
+  }
+  // Pix manual: paga direto na chave do Junior; ele confere no banco e confirma no painel
+  function pixManual(r) {
+    var cent = String(Math.round(Number(r.valor) * 100));
+    var img = $('pix-qr'); img.src = '/m/pix-' + cent + '.png';
+    img.onerror = function () { img.parentNode.style.display = 'none'; };
+    if ($('pix-comprovante')) return;
+    var v = 'R$ ' + Number(r.valor).toFixed(2).replace('.', ',');
+    var msg = encodeURIComponent('Oi! Fiz o Pix de ' + v + ' do Pack de Figurinhas. Nome: ' + (nome.value || '') + ' | WhatsApp: ' + (fone.value || '') + '. Segue o comprovante:');
+    var btn = document.createElement('a'); btn.id = 'pix-comprovante'; btn.target = '_blank'; btn.rel = 'noopener';
+    btn.href = 'https://wa.me/' + (r.whatsapp || '5561994119996') + '?text=' + msg;
+    btn.style.cssText = 'width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:#25D366;color:#0D0D12;font-weight:700;font-size:16px;text-decoration:none';
+    btn.textContent = 'Já paguei';
+    $('pix-copiar').insertAdjacentElement('afterend', btn);
+    // no modo manual o pagamento nao passa pelo Mercado Pago: tira o selo
+    $('ck-pag').querySelectorAll('div').forEach(function (d) { if (d.children.length < 3 && /Pagamento seguro via Mercado Pago/.test(d.textContent) && !d.querySelector('#pix')) d.style.display = 'none'; });
+    $('pix-pronto').querySelectorAll('span').forEach(function (s) {
+      if (/Assim que o Pix cair/.test(s.textContent)) s.textContent = 'Depois de pagar, toque no botão verde pra me chamar no WhatsApp e liberar teu acesso.';
+    });
   }
   $('pix-copiar').addEventListener('click', function () {
     var t = $('ck-pix').value;

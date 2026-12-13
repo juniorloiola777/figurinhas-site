@@ -664,11 +664,11 @@ input.inp:focus{border-color:#C6F432}
     $('v-qtd').textContent = pagos.length + ' aprovadas';
     var vendas = ped.filter(function (p) { return p.status !== 'iniciado'; });
     $('vendas').innerHTML = vendas.length ? vendas.map(function (p) {
-      var met = p.metodo === 'pix' ? 'Pix' : p.metodo === 'cartao' ? 'Cartão' + (p.bandeira ? ' (' + esc(p.bandeira) + ')' : '') : '-';
+      var met = p.metodo === 'pix_manual' ? 'Pix (chave)' : p.metodo === 'pix' ? 'Pix' : p.metodo === 'cartao' ? 'Cartão' + (p.bandeira ? ' (' + esc(p.bandeira) + ')' : '') : '-';
       var g = p.status !== 'aprovado' ? '-' : p.entrou_grupo ? '✅ Sim' : 'Ainda não <button class="btn" style="min-height:30px;padding:0 8px;font-size:12px" data-entrou="' + p.id + '">Marcar</button>';
       var org = p.afiliado_id ? '<span class="org af">🤝 ' + esc(nomeAfiliado(p.afiliado_id)) + '</span>' : '<span class="org eu">Eu</span>';
       var luc = p.status === 'aprovado' ? brl(Number(p.valor || 0) - Number(p.comissao || 0)) : '-';
-      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + org + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + (p.orderbump ? '<br><span title="Comprou o Robozinho de figurinha" style="font-size:11px;color:#FF4FA3;font-weight:700">🤖 Robozinho</span>' : '') + '</td><td class="num" style="color:#C6F432;font-weight:700">' + luc + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + g + '</td></tr>';
+      return '<tr><td class="num">' + dt(p.pago_em || p.criado_em) + '</td><td>' + esc(p.nome) + '</td><td>' + org + '</td><td>' + wa(p.whatsapp, p.nome) + '</td><td>' + esc(p.email) + '</td><td>' + met + '</td><td class="num">' + brl(p.valor) + (p.orderbump ? '<br><span title="Comprou o Robozinho de figurinha" style="font-size:11px;color:#FF4FA3;font-weight:700">🤖 Robozinho</span>' : '') + '</td><td class="num" style="color:#C6F432;font-weight:700">' + luc + '</td><td><span class="tag t-' + esc(p.status) + '">' + esc(p.status) + '</span>' + (p.status !== 'aprovado' ? '<br><button class="btn" style="margin-top:6px;min-height:30px;padding:0 8px;font-size:12px;background:#C6F432;color:#0D0D12;font-weight:700" data-confirmar="' + p.id + '" data-nome="' + esc(p.nome) + '" data-valor="' + esc(brl(p.valor)) + '">Confirmar pagamento</button>' : '') + '</td><td>' + g + '</td></tr>';
     }).join('') : '<tr><td colspan="10" class="vazio">Nenhuma venda no período ainda</td></tr>';
 
     var limite = Date.now() - 10 * 60 * 1000;
@@ -763,6 +763,14 @@ input.inp:focus{border-color:#C6F432}
   document.addEventListener('click', async function (e) {
     var id = e.target && e.target.getAttribute && e.target.getAttribute('data-entrou');
     if (id) { e.target.disabled = true; await api('admin_salvar', { marcar_entrou: id }); carregar(); }
+    var cf = e.target && e.target.getAttribute && e.target.getAttribute('data-confirmar');
+    if (cf) {
+      // Pix manual: so confirme depois de ver o dinheiro no banco
+      if (!confirm('Confirmar o pagamento de ' + e.target.getAttribute('data-nome') + ' (' + e.target.getAttribute('data-valor') + ')?\n\nSó confirme se o Pix já caiu na sua conta. O robô vai liberar a entrada no grupo.')) return;
+      e.target.disabled = true; e.target.textContent = 'Confirmando...';
+      try { await api('admin_confirmar', { id: cf }); } catch (x) { alert('Não deu certo: ' + x.message); }
+      carregar();
+    }
   });
   $('c-robo-copiar').addEventListener('click', function () { navigator.clipboard.writeText($('c-robo').value); this.textContent = 'Copiado!'; });
   $('f-cfg').addEventListener('submit', async function (e) {
